@@ -9,14 +9,14 @@
   assign size_option_index = nil
   for option_name in product.options
     assign normalized_option_name = option_name | downcase | strip
-    if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml'
+    if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml' or normalized_option_name contains 'größe' or normalized_option_name contains 'groesse'
       assign size_option_index = forloop.index0
       break
     endif
   endfor
 
   comment
-    Keep Magyx.it's existing 100 ml default, but only select an available 100 ml variant.
+    Preserve Magyx.it's existing 100 ml default when an available 100 ml variant exists.
   endcomment
   if size_option_index != nil
     for variant in product.variants
@@ -48,28 +48,79 @@
         {% assign selected_option_value = selected_variant.options[option_index] %}
         {% assign normalized_option_name = option.name | downcase | strip %}
         {% assign is_size_option = false %}
-        {% if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml' %}
+        {% assign is_concentration_option = false %}
+
+        {% if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml' or normalized_option_name contains 'größe' or normalized_option_name contains 'groesse' %}
           {% assign is_size_option = true %}
         {% endif %}
 
+        {% if normalized_option_name contains 'concentration' or normalized_option_name contains 'concentrazione' or normalized_option_name contains 'strength' or normalized_option_name contains 'konzentration' %}
+          {% assign is_concentration_option = true %}
+        {% endif %}
+
+        {% assign preferred_values = option.values | slice: 0, 0 %}
+        {% if is_size_option %}
+          {% assign preferred_values = '30|50|100' | split: '|' %}
+        {% elsif is_concentration_option %}
+          {% assign preferred_values = '20|24' | split: '|' %}
+        {% endif %}
+
+        {% comment %} Build the display order while preserving any additional option values after the requested values. {% endcomment %}
+        {% assign ordered_option_values = option.values | slice: 0, 0 %}
+        {% for preferred_key in preferred_values %}
+          {% for option_value in option.values %}
+            {% assign option_value_name = option_value.name | default: option_value %}
+            {% assign normalized_value = option_value_name | downcase | strip | remove: ' ' %}
+            {% if is_size_option %}
+              {% assign normalized_value = normalized_value | remove: 'ml' %}
+            {% elsif is_concentration_option %}
+              {% assign normalized_value = normalized_value | remove: '%' %}
+            {% endif %}
+            {% if normalized_value == preferred_key %}
+              {% assign value_array = option_value_name | split: '___' %}
+              {% assign ordered_option_values = ordered_option_values | concat: value_array %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+
+        {% for option_value in option.values %}
+          {% assign option_value_name = option_value.name | default: option_value %}
+          {% assign normalized_value = option_value_name | downcase | strip | remove: ' ' %}
+          {% if is_size_option %}
+            {% assign normalized_value = normalized_value | remove: 'ml' %}
+          {% elsif is_concentration_option %}
+            {% assign normalized_value = normalized_value | remove: '%' %}
+          {% endif %}
+          {% assign is_preferred_value = false %}
+          {% for preferred_key in preferred_values %}
+            {% if normalized_value == preferred_key %}
+              {% assign is_preferred_value = true %}
+            {% endif %}
+          {% endfor %}
+          {% unless is_preferred_value %}
+            {% assign value_array = option_value_name | split: '___' %}
+            {% assign ordered_option_values = ordered_option_values | concat: value_array %}
+          {% endunless %}
+        {% endfor %}
+
         <div class="variant-option-group">
-          <div class="flex justify-between items-center mb-3">
+          <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 mb-3">
             {% if is_size_option %}
               <h2 class="m-0 text-base font-semibold">Select the size:</h2>
               <div class="text-sm italic text-gray-500">80% of our customers choose 50 ml</div>
-            {% elsif normalized_option_name contains 'concentration' or normalized_option_name contains 'concentrazione' or normalized_option_name contains 'strength' %}
+            {% elsif is_concentration_option %}
               <h2 class="m-0 text-base font-semibold">Select the concentration:</h2>
             {% else %}
               <h2 class="m-0 text-base font-semibold">Select {{ option.name | downcase }}:</h2>
             {% endif %}
           </div>
 
-          <div class="flex flex-row-reverse gap-3" role="group" aria-label="{{ option.name | escape }}">
-            {% for option_value in option.values %}
-              {% assign option_value_name = option_value.name | default: option_value %}
+          <div class="flex gap-3" role="group" aria-label="{{ option.name | escape }}">
+            {% for option_value_name in ordered_option_values %}
+              {% assign normalized_size_value = option_value_name | downcase | strip %}
               <button
                 type="button"
-                class="variant-option-button flex-grow flex justify-center gap-2 rounded-lg px-2 pt-4 pb-3 bg-white border-2 border-solid cursor-pointer font-['Plus_Jakarta_Sans'] relative {% if option_value_name == selected_option_value %}border-black{% else %}border-gray-200{% endif %}"
+                class="variant-option-button min-w-0 flex-1 flex justify-center items-center gap-2 rounded-lg px-2 pt-4 pb-3 bg-white border-2 border-solid cursor-pointer font-['Plus_Jakarta_Sans'] relative {% if option_value_name == selected_option_value %}border-black{% else %}border-gray-200{% endif %}"
                 data-option-index="{{ option_index }}"
                 data-option-value="{{ option_value_name | escape }}"
                 aria-pressed="{% if option_value_name == selected_option_value %}true{% else %}false{% endif %}">
@@ -78,12 +129,11 @@
                 </div>
 
                 {% if is_size_option %}
-                  {% assign normalized_size_value = option_value_name | downcase | strip %}
                   {% if normalized_size_value contains '50' %}
-                    <span class="text-xs italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#c8202f] px-2 py-0.5">Popular</span>
+                    <span class="text-xs italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#c8202f] px-2 py-0.5 whitespace-nowrap">Popular</span>
                   {% endif %}
                   {% if normalized_size_value contains '100' %}
-                    <span class="text-xs text-nowrap italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#22613a] px-2 py-0.5">Best seller</span>
+                    <span class="text-xs italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#22613a] px-2 py-0.5 whitespace-nowrap">Best seller</span>
                   {% endif %}
                 {% endif %}
               </button>
@@ -103,7 +153,7 @@
       <input
         type="hidden"
         name="id"
-        id="product-variant-id-{{ section.id }}"
+        id="product-variant-id"
         value="{{ selected_variant.id }}"
         class="product-variant-id">
       <button
@@ -119,7 +169,7 @@
         <div class="ml-2 pl-2 border-0 border-l flex items-center border-solid border-gray-200/20">
           <div
             class="inline-block text-lg bg-[#0c5224] px-3 rounded"
-            id="product-price-{{ section.id }}"
+            id="product-price"
             role="status"
             {{ block.shopify_attributes }}>
             {% if selected_variant.compare_at_price > selected_variant.price %}
@@ -156,8 +206,8 @@
   <script>
     (function() {
       const selectorRoot = document.getElementById('variant-selector-{{ section.id }}');
-      const variantIdInput = document.getElementById('product-variant-id-{{ section.id }}');
-      const priceContainer = document.getElementById('product-price-{{ section.id }}');
+      const variantIdInput = document.getElementById('product-variant-id');
+      const priceContainer = document.getElementById('product-price');
 
       if (!selectorRoot || !variantIdInput || !priceContainer) return;
 
@@ -165,7 +215,6 @@
         {% for variant in product.variants %}
           {
             id: {{ variant.id | json }},
-            title: {{ variant.title | json }},
             options: {{ variant.options | json }},
             available: {{ variant.available | json }},
             originalPrice: {{ variant.price | money | json }},
@@ -178,12 +227,15 @@
       let selectedOptions = {{ selected_variant.options | json }};
       const optionButtons = Array.from(selectorRoot.querySelectorAll('.variant-option-button'));
       const currentPriceSpan = priceContainer.querySelector('.current-price');
-
       if (!currentPriceSpan) return;
 
+      // A value is enabled only when it has an available variant that keeps
+      // every other currently selected option unchanged.
       function hasAvailableVariant(optionIndex, optionValue) {
         return variantsData.some(variant =>
-          variant.available && variant.options[optionIndex] === optionValue
+          variant.available &&
+          variant.options[optionIndex] === optionValue &&
+          variant.options.every((value, index) => index === optionIndex || value === selectedOptions[index])
         );
       }
 
@@ -192,9 +244,6 @@
           variant.available && variant.options[optionIndex] === optionValue
         );
 
-        // Keep the other selected options wherever possible. If that exact
-        // combination is unavailable, fall back to an available combination
-        // that contains the option value the customer clicked.
         candidates.sort((a, b) => {
           const matchingOtherOptions = variant => variant.options.reduce((score, value, index) => {
             if (index === optionIndex) return score;
@@ -223,9 +272,7 @@
           button.classList.toggle('cursor-not-allowed', !isAvailable);
           button.classList.toggle('cursor-pointer', isAvailable);
 
-          if (valueLabel) {
-            valueLabel.classList.toggle('line-through', !isAvailable);
-          }
+          if (valueLabel) valueLabel.classList.toggle('line-through', !isAvailable);
         });
       }
 
@@ -246,6 +293,7 @@
 
         currentPriceSpan.textContent = variant.originalPrice;
 
+        // Keep any matching sticky/floating current-price displays in sync.
         document.querySelectorAll('.current-price').forEach(element => {
           if (element !== currentPriceSpan && element.textContent.trim() !== '') {
             element.textContent = variant.originalPrice;
@@ -254,11 +302,14 @@
       }
 
       function selectOption(optionIndex, optionValue) {
+        if (!hasAvailableVariant(optionIndex, optionValue)) return;
+
         const matchingVariant = findBestAvailableVariant(optionIndex, optionValue);
         if (!matchingVariant) return;
 
         selectedOptions = matchingVariant.options.slice();
         variantIdInput.value = matchingVariant.id;
+        variantIdInput.dispatchEvent(new Event('input', { bubbles: true }));
         variantIdInput.dispatchEvent(new Event('change', { bubbles: true }));
         refreshOptionButtons();
         updatePrice(matchingVariant);
