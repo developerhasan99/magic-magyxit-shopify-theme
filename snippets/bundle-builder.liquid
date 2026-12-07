@@ -180,7 +180,7 @@
 
             for option_name in bundle_product.options
               assign normalized_option_name = option_name | downcase | strip
-              if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml'
+              if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml' or normalized_option_name contains 'größe' or normalized_option_name contains 'groesse'
                 assign bundle_size_option_index = forloop.index0
                 break
               endif
