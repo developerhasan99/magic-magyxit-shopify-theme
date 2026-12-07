@@ -2,44 +2,94 @@
   assign product_form_id = 'product-form-' | append: section.id
   assign selected_variant = product.selected_or_first_available_variant
 
-  for variant in product.variants
-    if variant.title contains "100"
-      assign selected_variant = variant
+  if selected_variant == blank or selected_variant.available == false
+    assign selected_variant = product.first_available_variant
+  endif
+
+  assign size_option_index = nil
+  for option_name in product.options
+    assign normalized_option_name = option_name | downcase | strip
+    if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml'
+      assign size_option_index = forloop.index0
       break
     endif
   endfor
+
+  comment
+    Keep Magyx.it's existing 100 ml default, but only select an available 100 ml variant.
+  endcomment
+  if size_option_index != nil
+    for variant in product.variants
+      if variant.available
+        assign preferred_size_value = variant.options[size_option_index] | downcase | strip
+        if preferred_size_value contains '100'
+          assign selected_variant = variant
+          break
+        endif
+      endif
+    endfor
+  else
+    for variant in product.variants
+      if variant.available and variant.title contains '100'
+        assign selected_variant = variant
+        break
+      endif
+    endfor
+  endif
 %}
 
 {% unless product.available %}
-  {% render 'sold-out-alternative'
-    , product: product %}
-  {% else %}
+  {% render 'sold-out-alternative', product: product %}
+{% else %}
   {% if product.variants.size > 1 %}
-    {% comment %} Variant Selector {% endcomment %}
-    <div class="flex justify-between items-center mb-3 !mt-6">
-      <h2 class="m-0 text-base font-semibold">Select the size:</h2>
-      <div class="text-sm italic text-gray-500">80% of our customers choose 50 ml</div>
-    </div>
+    <div id="variant-selector-{{ section.id }}" class="mt-6 space-y-4">
+      {% for option in product.options_with_values %}
+        {% assign option_index = forloop.index0 %}
+        {% assign selected_option_value = selected_variant.options[option_index] %}
+        {% assign normalized_option_name = option.name | downcase | strip %}
+        {% assign is_size_option = false %}
+        {% if normalized_option_name contains 'size' or normalized_option_name contains 'taglia' or normalized_option_name contains 'format' or normalized_option_name contains 'dimension' or normalized_option_name contains 'volume' or normalized_option_name contains 'misura' or normalized_option_name contains 'ml' %}
+          {% assign is_size_option = true %}
+        {% endif %}
 
-    <div class="flex flex-row-reverse gap-3" id="variant-selector">
-      {% for variant in product.variants %}
-        <button
-          type="button"
-          class="variant-button flex-grow flex justify-center gap-2 rounded-lg px-2 pt-4 pb-3 bg-white border-2 border-solid cursor-pointer font-['Plus_Jakarta_Sans'] relative {% if variant.id == selected_variant.id %}border-black{% else %}border-gray-200{% endif %}"
-          data-variant-id="{{ variant.id }}"
-          data-variant-title="{{ variant.title }}"
-          data-original-price="{{ variant.price | money }}"
-          data-compare-price="{{ variant.compare_at_price | money }}">
-          <div class="text-center">
-            <div class="text-base font-semibold">{{ variant.title }}</div>
+        <div class="variant-option-group">
+          <div class="flex justify-between items-center mb-3">
+            {% if is_size_option %}
+              <h2 class="m-0 text-base font-semibold">Select the size:</h2>
+              <div class="text-sm italic text-gray-500">80% of our customers choose 50 ml</div>
+            {% elsif normalized_option_name contains 'concentration' or normalized_option_name contains 'concentrazione' or normalized_option_name contains 'strength' %}
+              <h2 class="m-0 text-base font-semibold">Select the concentration:</h2>
+            {% else %}
+              <h2 class="m-0 text-base font-semibold">Select {{ option.name | downcase }}:</h2>
+            {% endif %}
           </div>
-          {% if variant.title contains '50' %}
-            <span class="text-xs italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#c8202f] px-2 py-0.5">Popular</span>
-          {% endif %}
-          {% if variant.title contains '100' %}
-            <span class="text-xs text-nowrap italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#22613a] px-2 py-0.5">Best seller</span>
-          {% endif %}
-        </button>
+
+          <div class="flex flex-row-reverse gap-3" role="group" aria-label="{{ option.name | escape }}">
+            {% for option_value in option.values %}
+              {% assign option_value_name = option_value.name | default: option_value %}
+              <button
+                type="button"
+                class="variant-option-button flex-grow flex justify-center gap-2 rounded-lg px-2 pt-4 pb-3 bg-white border-2 border-solid cursor-pointer font-['Plus_Jakarta_Sans'] relative {% if option_value_name == selected_option_value %}border-black{% else %}border-gray-200{% endif %}"
+                data-option-index="{{ option_index }}"
+                data-option-value="{{ option_value_name | escape }}"
+                aria-pressed="{% if option_value_name == selected_option_value %}true{% else %}false{% endif %}">
+                <div class="text-center">
+                  <div class="option-value-label text-base font-semibold">{{ option_value_name | escape }}</div>
+                </div>
+
+                {% if is_size_option %}
+                  {% assign normalized_size_value = option_value_name | downcase | strip %}
+                  {% if normalized_size_value contains '50' %}
+                    <span class="text-xs italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#c8202f] px-2 py-0.5">Popular</span>
+                  {% endif %}
+                  {% if normalized_size_value contains '100' %}
+                    <span class="text-xs text-nowrap italic text-white rounded absolute -top-2.5 left-1/2 [transform:translateX(-50%)] bg-[#22613a] px-2 py-0.5">Best seller</span>
+                  {% endif %}
+                {% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
       {% endfor %}
     </div>
   {% endif %}
@@ -49,17 +99,11 @@
     class="product-form !m-0"
     data-hide-errors="{{ gift_card_recipient_feature_active }}"
     data-section-id="{{ section.id }}">
-    {%- form 'product'
-      , product
-      , id: product_form_id
-      , class: 'form'
-      , novalidate: 'novalidate'
-      , data-type: 'add-to-cart-form'
-    -%}
+    {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
       <input
         type="hidden"
         name="id"
-        id="product-variant-id"
+        id="product-variant-id-{{ section.id }}"
         value="{{ selected_variant.id }}"
         class="product-variant-id">
       <button
@@ -69,13 +113,13 @@
         class="atc-button shimmer-btn cta_product_from_submit_btn flex flex-wrap items-center !mb-0 text-2xl !py-3 !px-2 rounded-lg button hover:bg-[#17803d] bg-[#146b32] transition-colors shadow-xl tracking-normal button--full-width button--primary"
         aria-label="Add to cart"
         {% if product.metafields.custom.choose_your_fragrances_options != blank %}
-        disabled="disabled"
+          disabled="disabled"
         {% endif %}>
         <span>{{ 'products.product.add_to_cart' | t }}</span>
         <div class="ml-2 pl-2 border-0 border-l flex items-center border-solid border-gray-200/20">
           <div
             class="inline-block text-lg bg-[#0c5224] px-3 rounded"
-            id="product-price"
+            id="product-price-{{ section.id }}"
             role="status"
             {{ block.shopify_attributes }}>
             {% if selected_variant.compare_at_price > selected_variant.price %}
@@ -108,84 +152,125 @@
   </p>
 </div>
 
-<script>
-  (function() {
-    // Variant data object
-    const variantsData = {
-      {% for variant in product.variants %}
-        "{{ variant.id }}": {
-          title: "{{ variant.title }}",
-          originalPrice: "{{ variant.price | money }}",
-          compareAtPrice: "{{ variant.compare_at_price | money }}",
-          hasComparePrice: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %}
-        }{% unless forloop.last %},{% endunless %}
-      {% endfor %}
-    };
+{% if product.available and product.variants.size > 1 %}
+  <script>
+    (function() {
+      const selectorRoot = document.getElementById('variant-selector-{{ section.id }}');
+      const variantIdInput = document.getElementById('product-variant-id-{{ section.id }}');
+      const priceContainer = document.getElementById('product-price-{{ section.id }}');
 
-    // State
-    let selectedVariantId = "{{ selected_variant.id }}";
+      if (!selectorRoot || !variantIdInput || !priceContainer) return;
 
-    // DOM elements
-    const variantButtons = document.querySelectorAll('.variant-button');
-    const variantIdInput = document.getElementById('product-variant-id');
-    const priceContainer = document.getElementById('product-price');
-    if (!variantIdInput || !priceContainer) return;
-    const comparePriceSpan = priceContainer.querySelector('.compare-price');
-    const currentPriceSpan = priceContainer.querySelector('.current-price');
+      const variantsData = [
+        {% for variant in product.variants %}
+          {
+            id: {{ variant.id | json }},
+            title: {{ variant.title | json }},
+            options: {{ variant.options | json }},
+            available: {{ variant.available | json }},
+            originalPrice: {{ variant.price | money | json }},
+            compareAtPrice: {{ variant.compare_at_price | money | json }},
+            hasComparePrice: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ];
 
-    // Update variant selection
-    function updateVariant(variantId) {
-      selectedVariantId = variantId;
-      const variantData = variantsData[variantId];
+      let selectedOptions = {{ selected_variant.options | json }};
+      const optionButtons = Array.from(selectorRoot.querySelectorAll('.variant-option-button'));
+      const currentPriceSpan = priceContainer.querySelector('.current-price');
 
-      // Update hidden input
-      variantIdInput.value = variantId;
+      if (!currentPriceSpan) return;
 
-      // Update button styles
-      variantButtons.forEach(button => {
-        if (button.dataset.variantId === variantId) {
-          button.classList.add('border-black');
-          button.classList.remove('border-gray-200');
-        } else {
-          button.classList.remove('border-black');
-          button.classList.add('border-gray-200');
-        }
-      });
-
-      // Update price display
-      if (variantData.hasComparePrice) {
-        if (!comparePriceSpan) {
-          const newCompareSpan = document.createElement('span');
-          newCompareSpan.className = 'compare-price line-through text-white/50 text-base';
-          priceContainer.insertBefore(newCompareSpan, currentPriceSpan);
-        }
-        const compareSpan = priceContainer.querySelector('.compare-price');
-        compareSpan.innerHTML = variantData.compareAtPrice;
-        compareSpan.style.display = '';
-      } else {
-        if (comparePriceSpan) {
-          comparePriceSpan.style.display = 'none';
-        }
+      function hasAvailableVariant(optionIndex, optionValue) {
+        return variantsData.some(variant =>
+          variant.available && variant.options[optionIndex] === optionValue
+        );
       }
 
-      currentPriceSpan.innerHTML = variantData.originalPrice;
+      function findBestAvailableVariant(optionIndex, optionValue) {
+        const candidates = variantsData.filter(variant =>
+          variant.available && variant.options[optionIndex] === optionValue
+        );
 
-      // Update all other current-price elements in the page
-      const allCurrentPriceElements = document.querySelectorAll('.current-price');
-      allCurrentPriceElements.forEach(element => {
-        // Skip the main price container element that we already updated
-        if (element !== currentPriceSpan && element.textContent.trim() !== '') {
-          element.innerHTML = variantData.originalPrice;
+        // Keep the other selected options wherever possible. If that exact
+        // combination is unavailable, fall back to an available combination
+        // that contains the option value the customer clicked.
+        candidates.sort((a, b) => {
+          const matchingOtherOptions = variant => variant.options.reduce((score, value, index) => {
+            if (index === optionIndex) return score;
+            return score + (value === selectedOptions[index] ? 1 : 0);
+          }, 0);
+          return matchingOtherOptions(b) - matchingOtherOptions(a);
+        });
+
+        return candidates[0] || null;
+      }
+
+      function refreshOptionButtons() {
+        optionButtons.forEach(button => {
+          const optionIndex = Number(button.dataset.optionIndex);
+          const optionValue = button.dataset.optionValue;
+          const isAvailable = hasAvailableVariant(optionIndex, optionValue);
+          const isSelected = selectedOptions[optionIndex] === optionValue;
+          const valueLabel = button.querySelector('.option-value-label');
+
+          button.disabled = !isAvailable;
+          button.setAttribute('aria-disabled', String(!isAvailable));
+          button.setAttribute('aria-pressed', String(isSelected));
+          button.classList.toggle('border-black', isSelected);
+          button.classList.toggle('border-gray-200', !isSelected);
+          button.classList.toggle('opacity-40', !isAvailable);
+          button.classList.toggle('cursor-not-allowed', !isAvailable);
+          button.classList.toggle('cursor-pointer', isAvailable);
+
+          if (valueLabel) {
+            valueLabel.classList.toggle('line-through', !isAvailable);
+          }
+        });
+      }
+
+      function updatePrice(variant) {
+        let comparePriceSpan = priceContainer.querySelector('.compare-price');
+
+        if (variant.hasComparePrice) {
+          if (!comparePriceSpan) {
+            comparePriceSpan = document.createElement('span');
+            comparePriceSpan.className = 'compare-price line-through text-white/50 text-base';
+            priceContainer.insertBefore(comparePriceSpan, currentPriceSpan);
+          }
+          comparePriceSpan.textContent = variant.compareAtPrice;
+          comparePriceSpan.style.display = '';
+        } else if (comparePriceSpan) {
+          comparePriceSpan.style.display = 'none';
         }
-      });
-    }
 
-    // Add click event listeners to variant buttons
-    variantButtons.forEach(button => {
-      button.addEventListener('click', function() {
-        const variantId = this.dataset.variantId;
-        updateVariant(variantId);
+        currentPriceSpan.textContent = variant.originalPrice;
+
+        document.querySelectorAll('.current-price').forEach(element => {
+          if (element !== currentPriceSpan && element.textContent.trim() !== '') {
+            element.textContent = variant.originalPrice;
+          }
+        });
+      }
+
+      function selectOption(optionIndex, optionValue) {
+        const matchingVariant = findBestAvailableVariant(optionIndex, optionValue);
+        if (!matchingVariant) return;
+
+        selectedOptions = matchingVariant.options.slice();
+        variantIdInput.value = matchingVariant.id;
+        variantIdInput.dispatchEvent(new Event('change', { bubbles: true }));
+        refreshOptionButtons();
+        updatePrice(matchingVariant);
+      }
+
+      optionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          selectOption(Number(this.dataset.optionIndex), this.dataset.optionValue);
+        });
       });
-    });
-  })();
-</script>
+
+      refreshOptionButtons();
+    })();
+  </script>
+{% endif %}
