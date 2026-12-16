@@ -187,7 +187,10 @@
       "product_variants": "Variantes de producto",
       "taxes_included": "Impuestos incluidos.",
       "duties_included": "Aranceles incluidos.",
-      "duties_and_taxes_included": "Aranceles e impuestos incluidos."
+      "duties_and_taxes_included": "Aranceles e impuestos incluidos.",
+      "selling_point_1": "20 % de aceite perfumado para un efecto de 12 horas",
+      "selling_point_2": "95 % de similitud olfativa. Los mismos aceites de Grasse",
+      "selling_point_3": "Sin ftalatos, sin parabenos"
     },
     "modal": {
       "label": "Galería multimedia"
@@ -545,5 +548,12 @@
       "expanded": "Formulario del destinatario de la tarjeta de regalo expandido",
       "collapsed": "Formulario del destinatario de tarjeta de regalo contraído"
     }
+  },
+  "bundle": {
+    "tsr_offer_save": "Ahorra un {{ percent }} %",
+    "tsr_offer_heading": "Nuestra mejor oferta: ¡crea tu propio pack!",
+    "tsr_offer_price_prefix": "Solo",
+    "tsr_offer_price_suffix": "por frasco",
+    "tsr_offer_black_friday": "Oferta de Navidad: ¡40 % de descuento en todo!"
   }
 }
