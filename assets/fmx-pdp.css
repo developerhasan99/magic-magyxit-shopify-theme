@@ -1,0 +1,792 @@
+/* fmx-pdp.css: editorial product page hero (sections/fmx-main-product.liquid, template product.tsr-fm-utique-shower-gel).
+   Every selector starts with .premium, so no other page is affected. Tokens come from assets/fmx-base.css. */
+
+/* 1. Container: full-bleed grid, buy box column centred at 600 max ------------------------------ */
+.premium .pm-pdp {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.premium .pm-pdp .product.grid {
+  display: block;
+  margin: 0;
+  gap: 0;
+}
+
+.premium .pm-pdp .product .grid__item {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  flex: none;
+}
+
+.premium .pm-pdp .product .product__media-wrapper,
+.premium .pm-pdp .product .product__info-wrapper {
+  padding: 0;
+  margin: 0;
+}
+
+.premium .pm-pdp .product__info-container {
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--pm-buybox);
+  margin: 0 auto;
+  padding: 24px 20px 0;
+}
+
+.premium .pm-pdp .product__view-details {
+  display: none;
+}
+
+@media (min-width: 990px) {
+  /* Thomson Carter proportions: contained 1268px row, gallery 732 : buy box 488, 48px gap.
+     Cells stretch to the row (default) so the sticky buy box has room to travel inside its wrapper. */
+  .premium .pm-pdp {
+    box-sizing: border-box;
+    max-width: calc(1268px + 80px);
+    margin: 0 auto;
+    padding: 32px 40px 0;
+  }
+
+  .premium .pm-pdp .product.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 732fr) minmax(0, 488fr);
+    column-gap: 48px;
+    align-items: stretch;
+  }
+
+  .premium .pm-pdp .product__info-container {
+    position: sticky;
+    top: var(--pm-sticky-top, calc(var(--header-height, 64px) + 16px));
+    z-index: 2;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* 2. Gallery (editorial) ---------------------------------------------------------------------- */
+.premium .pm-pdp .pm-gallery {
+  position: relative;
+  width: 100%;
+}
+
+.premium .pm-pdp .pm-gallery__row {
+  position: relative;
+}
+
+.premium .pm-pdp .pm-gallery .swiper {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.premium .pm-pdp .pm-gallery .productSwiperImage {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--pm-surface);
+}
+
+.premium .pm-pdp .pm-gallery .swiper-button-prev,
+.premium .pm-pdp .pm-gallery .swiper-button-next {
+  display: none;
+}
+
+/* "Scent match" tag: white badge, 2px radius, 12px inset (16 from 990) */
+.premium .pm-pdp .pm-gallery__tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  border-radius: 2px;
+  box-shadow: var(--pm-shadow-sm);
+  cursor: default;
+}
+
+/* Below 990: thumbnails in a column right of the main image (Thomson Carter pattern), 52px squares,
+   4px gaps, 8px from the image and the screen edge. */
+@media (max-width: 989px) {
+  .premium .pm-pdp .pm-gallery:has(.pm-gallery__thumbs .productThumbnail) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    column-gap: 8px;
+    padding-right: 8px;
+  }
+}
+
+.premium .pm-pdp .pm-gallery__side {
+  position: relative;
+  min-height: 0;
+}
+
+.premium .pm-pdp .pm-gallery__thumbs {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.premium .pm-pdp .pm-gallery__thumbs .swiper-wrapper {
+  align-items: flex-start;
+}
+
+.premium .pm-pdp .pm-gallery__thumbs .productThumbnail {
+  box-sizing: border-box;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  max-width: none;
+  object-fit: cover;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--pm-surface);
+  opacity: 1;
+  cursor: pointer;
+}
+
+.premium .pm-pdp .pm-gallery__thumbs .productThumbnail.swiper-slide-thumb-active {
+  border-color: var(--pm-ink);
+}
+
+@media (min-width: 990px) {
+  .premium .pm-pdp .pm-gallery__tag {
+    top: 16px;
+    left: 16px;
+  }
+
+  /* Thomson Carter desktop gallery: one square image, counter + arrows bar, 98px thumbnail row */
+  .premium .pm-pdp .pm-gallery__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+
+  .premium .pm-pdp .pm-gallery__side {
+    margin-top: 16px;
+  }
+
+  .premium .pm-pdp .pm-gallery__thumbs {
+    position: static;
+  }
+
+  .premium .pm-pdp .pm-gallery__thumbs .productThumbnail {
+    width: 98px;
+    height: 98px;
+  }
+}
+
+@media (max-width: 989px) {
+  .premium .pm-pdp .pm-gallery__bar {
+    display: none;
+  }
+}
+
+.premium .pm-pdp .pm-gallery__count {
+  font-size: 14px;
+  color: var(--pm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.premium .pm-pdp .pm-gallery__arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.premium .pm-pdp .pm-gallery__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pm-ink);
+  cursor: pointer;
+}
+
+.premium .pm-pdp .pm-gallery__arrow.swiper-button-disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* The live gallery also hosts the Pair Scent desktop slot (fuel03-pair-scent v2d, shown by an A/B
+   class); below 990 the gallery is a 2-column grid, so the slot spans both columns. */
+.premium .pm-pdp .pm-gallery > [class*="fuel03-pair-scent"] {
+  grid-column: 1 / -1;
+}
+
+/* 3. Buy box: rating row, badges, title, subtitle, benefits, quick links ---------------------- */
+.premium .pm-pdp .pm-rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.premium .pm-pdp .pm-rating__eyebrow {
+  font-size: var(--pm-fs-eyebrow);
+  line-height: var(--pm-lh-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pm-muted);
+}
+
+/* Rating line: own line above the eyebrow below 990, right of it from 990 */
+.premium .pm-pdp .pm-rating__score {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--pm-ink);
+}
+
+.premium .pm-pdp .pm-rating__score .pm-stars {
+  color: #e5a00d;
+}
+
+.premium .pm-pdp .pm-rating__sep {
+  color: var(--pm-muted);
+}
+
+@media (max-width: 989px) {
+  .premium .pm-pdp .pm-rating {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .premium .pm-pdp .pm-rating__score {
+    order: -1;
+  }
+}
+
+.premium .pm-pdp .pm-rating__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.premium .pm-pdp .pm-rating__link:hover {
+  color: var(--pm-ink);
+}
+
+/* No eyebrow (bundle pages): the rating line stands alone, left-aligned, 14px */
+.premium .pm-pdp .pm-rating.pm-rating--solo {
+  justify-content: flex-start;
+}
+
+.premium .pm-pdp .pm-rating.pm-rating--solo .pm-rating__score {
+  margin-left: 0;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.premium .pm-pdp .pm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.premium .pm-pdp .pm-titlebox {
+  margin: 6px 0 0;
+}
+
+.premium .pm-pdp .pm-titlebox .pm-h1 {
+  margin: 0;
+}
+
+.premium .pm-pdp .pm-subtitle {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pm-ink);
+}
+
+/* Inspired by + designer bottle: 56px white tile with the original bottle, label over the designer name */
+.premium .pm-pdp .pm-inspired {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+.premium .pm-pdp .pm-inspired__media {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border: 1px solid var(--pm-line, rgba(0, 0, 0, 0.1));
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.premium .pm-pdp .pm-inspired__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.premium .pm-pdp .pm-inspired__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.premium .pm-pdp .pm-inspired__label {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.6);
+}
+
+.premium .pm-pdp .pm-inspired__name {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--pm-ink);
+}
+
+/* Designer price under the designer name (custom.original_retail_price, struck through) */
+.premium .pm-pdp .pm-inspired__designer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: rgba(var(--color-foreground), 0.6);
+}
+
+.premium .pm-pdp .pm-inspired__designer .fmx-designer-price {
+  font-weight: 600;
+  color: var(--pm-ink);
+}
+
+.premium .pm-pdp .pm-inspired__solo {
+  margin: 4px 0 0;
+}
+
+.premium .pm-pdp .pm-benefits {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+/* Claim lines (magyx.co pattern): filled check, semibold text, 8px apart */
+.premium .pm-pdp .pm-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.premium .pm-pdp .pm-benefits__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--pm-ink);
+}
+
+.premium .pm-pdp .pm-benefits__icon {
+  flex: none;
+  color: #22613a;
+}
+
+/* Vertical rhythm note: the spec's 1440 steps (20 / 32 / 28 / 32) put the ATC at y=956 on a 900px viewport
+   because three tier cards sit above it; the 375 steps are used at every width so the ATC stays in the first fold. */
+@media (min-width: 990px) {
+  .premium .pm-pdp .pm-rating__score {
+    margin-left: auto;
+  }
+
+  .premium .pm-pdp .pm-titlebox {
+    margin-top: 4px;
+  }
+
+  .premium .pm-pdp .pm-subtitle {
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+/* Designer price block (main-product "designer_price") */
+.premium .pm-designer-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--pm-muted);
+}
+
+.premium .pm-designer-line .fmx-designer-price {
+  color: var(--pm-muted);
+}
+
+
+/* 1. Short description under the claim lines (FM pm-sdesc) --------------------------------------- */
+.premium .pm-pdp .pm-sdesc {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--pm-muted);
+}
+
+/* 2. Size selector (FM section 4, verbatim) -------------------------------------------------------- */
+.premium .pm-size-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 0;
+}
+
+.premium .pm-size-head__label {
+  margin: 0;
+  color: var(--pm-ink);
+}
+
+.premium .pm-size-head__hint {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: var(--pm-muted);
+}
+
+.premium .pm-sizes {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.premium .pm-size {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 51px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--pm-line);
+  border-radius: var(--pm-radius-sm);
+  background: var(--pm-white);
+  color: var(--pm-ink);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color var(--pm-dur) var(--pm-ease), box-shadow var(--pm-dur) var(--pm-ease);
+}
+
+.premium .pm-size:hover,
+.premium .pm-size.is-selected {
+  border-color: var(--pm-black);
+  box-shadow: var(--pm-shadow-sm);
+}
+
+.premium .pm-size:focus-visible {
+  outline: 2px solid var(--pm-ink);
+  outline-offset: 2px;
+}
+
+.premium .pm-size__title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 800;
+}
+
+.premium .pm-size__meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pm-muted);
+}
+
+.premium .pm-size__flag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border: 1px solid var(--pm-ink);
+  border-radius: 2px;
+  background: var(--pm-ink);
+  color: var(--pm-white);
+  font-size: var(--pm-fs-badge);
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: 0.125em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (min-width: 990px) {
+  .premium .pm-sizes {
+    gap: 12px;
+  }
+}
+
+/* TryScent colours around the buy button (live tsr-bundle page, measured 01.11):
+   chosen size green, add-to-cart green */
+.premium .pm-size__flag--popular {
+  border-color: #c8202f;
+  background: #c8202f;
+}
+
+.premium .pm-size__flag--value {
+  border-color: #22613a;
+  background: #22613a;
+}
+
+.premium .pm-size.is-selected {
+  border-color: #22613a;
+}
+
+/* Option value with no version in stock (snippets/fmx-variant-selector.liquid option rows) */
+.premium .pm-size[aria-disabled="true"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.premium .pm-btn.pm-atc {
+  border-color: #146b32;
+  background: #146b32;
+}
+
+.premium .pm-btn.pm-atc:hover {
+  border-color: #17803d;
+  background: #17803d;
+}
+
+/* Discount badges red (-37%, Spara 48%), review stars gold (same gold as the Bundle & Save page) */
+.premium .pm-badge.pm-badge--ink {
+  border-color: #c8202f;
+  background: #c8202f;
+}
+
+.premium .pm-reviews .pm-stars,
+.premium .pm-review .pm-review__stars {
+  color: #e5a00d;
+}
+
+/* Quantity breaker: use the same compact cards and type as the FM size selector. */
+.premium .fmx-quantity-breaker .qb-tier-card,
+.premium .fmx-quantity-breaker .variant-button,
+.premium .fmx-quantity-breaker .option-button {
+  border-width: 1px;
+  border-radius: var(--pm-radius-sm);
+  border-color: var(--pm-line);
+  box-shadow: none;
+}
+
+.premium .fmx-quantity-breaker .mgx-selected {
+  border-color: var(--qb-active);
+}
+
+.premium .fmx-quantity-breaker .qb-tier-trigger {
+  min-height: 68px;
+  padding: 16px 12px;
+  border-radius: var(--pm-radius-sm);
+  color: var(--pm-ink);
+  font-family: inherit;
+}
+
+.premium .fmx-quantity-breaker .qb-tier-trigger:focus-visible,
+.premium .fmx-quantity-breaker .variant-button:focus-visible,
+.premium .fmx-quantity-breaker .option-button:focus-visible {
+  outline: 2px solid var(--pm-ink);
+  outline-offset: 2px;
+}
+
+.premium .fmx-quantity-breaker .variant-button:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.premium .fmx-quantity-breaker .qb-tier-card > span {
+  border-radius: 2px;
+  box-shadow: none;
+  letter-spacing: 0.05em;
+}
+
+.premium .fmx-quantity-breaker .qb-tier-card img,
+.premium .fmx-quantity-breaker .qb-tier-card button:not(.qb-tier-trigger) {
+  border-radius: var(--pm-radius-sm);
+}
+
+.premium.fmx-qb-modal > div,
+.premium.fmx-qb-modal input {
+  border-radius: var(--pm-radius-md);
+}
+
+.premium.fmx-qb-modal button,
+.premium.fmx-qb-modal input {
+  font-family: inherit;
+}
+
+/* 3. Subtotal + add to cart (FM pm-subtotal / pm-atc) */
+.premium .product-form.fmx-product-form {
+  margin: 0;
+}
+
+.premium .pm-subtotal {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--pm-ink);
+}
+
+.premium .pm-subtotal .fmx-subtotal__price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.premium .pm-subtotal__compare {
+  font-weight: 400;
+  color: var(--pm-muted);
+  text-decoration: line-through;
+}
+
+.premium .pm-subtotal__value {
+  color: var(--pm-ink);
+}
+
+.premium .pm-btn.pm-atc {
+  width: 100%;
+  min-height: 52px;
+  margin: 12px 0 0;
+  padding: 12px 24px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.premium .pm-atc::after {
+  content: none;
+}
+
+.premium .pm-atc:focus-visible,
+.premium .pm-atc:focus {
+  box-shadow: none;
+  outline: 2px solid var(--pm-ink);
+  outline-offset: 2px;
+}
+
+.premium .pm-atc:focus:not(:focus-visible) {
+  outline: 0;
+}
+
+.premium .pm-atc:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.premium .pm-atc .loading__spinner .path {
+  stroke: var(--pm-white);
+}
+
+.premium .fmx-atc__error {
+  margin: 12px 0 0;
+  color: var(--pm-error);
+}
+
+/* 7. Leftover theme green / red utilities in the other buy box blocks (hidden A/B blocks) ---- */
+.premium .product__info-container .text-gray-500 {
+  color: var(--pm-muted);
+}
+
+.premium .product__info-container .text-green-600,
+.premium .product__info-container .text-green-700 {
+  color: var(--pm-ink);
+}
+
+.premium .product__info-container .bg-green-100 {
+  background-color: var(--pm-surface);
+}
+
+.premium .product__info-container .border-green-600,
+.premium .product__info-container .hover\:border-green-600:hover {
+  border-color: var(--pm-ink);
+}
+
+.premium .product__info-container .bg-red-600 {
+  background-color: var(--pm-black);
+}
+
+.premium .product__info-container .text-slate-900 {
+  color: var(--pm-ink);
+}
+
+.premium .product__info-container .text-slate-600 {
+  color: var(--pm-muted);
+}
+
+/* Description accordion under the buy button, offer line, product rail cards */
+.premium .pm-pdp .fmx-description { margin: 24px 0 0; }
+.premium .pm-pdp .fmx-description .rte > :first-child { margin-top: 0; }
+.premium .pm-pdp .fmx-description .rte > :last-child { margin-bottom: 0; }
+.premium .fmx-quantity-breaker .fmx-qb-offer { margin: 0 0 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--qb-active); }
+
+/* Utility classes the quantity breaker uses that are not in assets/tailwind-compiled.css */
+.premium .\!mt-4 { margin-top: 16px !important; }
+.premium .bg-transparent { background-color: transparent; }
+.premium .gap-2\.5 { gap: 10px; }
+.premium .px-1\.5 { padding-left: 6px; padding-right: 6px; }
+.premium .pb-2\.5 { padding-bottom: 10px; }
+.premium .size-11 { width: 44px; height: 44px; }
+.premium .min-w-6 { min-width: 24px; }

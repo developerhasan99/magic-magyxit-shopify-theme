@@ -1,0 +1,419 @@
+{%- comment -%}
+  Editorial product page hero for templates/product.tsr-fm-utique-shower-gel.json: gallery left, sticky buy box right.
+  Everything is scoped to .premium, so no other page is affected. Copy is English, the store's source language
+  (Weglot translates it).
+{%- endcomment -%}
+{%- liquid
+  assign fmx_font_body = section.settings.fmx_font_body
+  assign fmx_font_heading = section.settings.fmx_font_heading
+  assign fmx_font_body_500 = fmx_font_body | font_modify: 'weight', '500'
+  assign fmx_font_body_600 = fmx_font_body | font_modify: 'weight', '600'
+  assign fmx_font_body_bold = fmx_font_body | font_modify: 'weight', 'bold'
+  assign fmx_font_heading_900 = fmx_font_heading | font_modify: 'weight', '900'
+-%}
+{%- style -%}
+  {{ fmx_font_body | font_face: font_display: 'swap' }}
+  {%- if fmx_font_body_500 -%}{{ fmx_font_body_500 | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if fmx_font_body_600 -%}{{ fmx_font_body_600 | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if fmx_font_body_bold -%}{{ fmx_font_body_bold | font_face: font_display: 'swap' }}{%- endif -%}
+  {{ fmx_font_heading | font_face: font_display: 'swap' }}
+  {%- if fmx_font_heading_900 -%}{{ fmx_font_heading_900 | font_face: font_display: 'swap' }}{%- endif -%}
+  .premium {
+    --fmx-font-body: {{ fmx_font_body.family }}, {{ fmx_font_body.fallback_families }};
+    --fmx-font-heading: {{ fmx_font_heading.family }}, {{ fmx_font_heading.fallback_families }};
+  }
+{%- endstyle -%}
+{{ 'fmx-base.css' | asset_url | stylesheet_tag }}
+{{ 'fmx-pdp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'fmx-pdp.js' | asset_url }}" defer="defer"></script>
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<div class="premium fmx-pdp-scope">
+<product-info
+  id="MainProduct-{{ section.id }}"
+  class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
+  data-section="{{ section.id }}"
+  data-product-id="{{ product.id }}"
+  data-update-url="true"
+  data-url="{{ product.url }}"
+>
+  {%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: 0px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+
+    @media screen and (min-width: 750px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  {%- endstyle -%}
+
+  <script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+  <div class="pm-pdp">
+    <div class="product grid{% if product.images.size == 0 %} product--no-media{% endif %}">
+      <div class="grid__item product__media-wrapper">
+        {% render 'fmx-media-gallery', product: product, section: section %}
+      </div>
+      <div class="product__info-wrapper grid__item">
+        <section id="ProductInfo-{{ section.id }}" class="product__info-container">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+              {%-  when 'custom_rating_text' -%}
+                {%- liquid
+                  # Eyebrow from the gender tag, fallback custom.gender; hidden when neither says anything.
+                  assign fmx_eyebrow = ''
+                  assign fmx_gender = product.metafields.custom.gender.value
+                  if product.tags contains 'Unisex' or product.tags contains 'unisex'
+                    assign fmx_eyebrow = 'Unisex'
+                  elsif product.tags contains 'fuer-maenner' or product.tags contains 'Men' or product.tags contains 'men' or product.tags contains 'Man' or product.tags contains 'man'
+                    assign fmx_eyebrow = 'For him'
+                  elsif product.tags contains 'Women' or product.tags contains 'women' or product.tags contains 'Woman' or product.tags contains 'woman' or product.tags contains 'fuer-frauen'
+                    assign fmx_eyebrow = 'For her'
+                  elsif fmx_gender != blank
+                    if fmx_gender contains 'Unisex' or fmx_gender contains 'unisex'
+                      assign fmx_eyebrow = 'Unisex'
+                    elsif fmx_gender contains 'Woman' or fmx_gender contains 'Women'
+                      assign fmx_eyebrow = 'For her'
+                    elsif fmx_gender contains 'Man' or fmx_gender contains 'man' or fmx_gender contains 'Men'
+                      assign fmx_eyebrow = 'For him'
+                    endif
+                  endif
+                -%}
+                <div class="pm-rating{% if fmx_eyebrow == blank %} pm-rating--solo{% endif %}" {{ block.shopify_attributes }}>
+                  {%- if fmx_eyebrow != blank -%}
+                    <span class="pm-rating__eyebrow">{{ fmx_eyebrow }}</span>
+                  {%- endif -%}
+                  <span class="pm-rating__score">
+                    {%- render 'fmx-stars', rating: block.settings.rating, size: 14 -%}
+                    {%- if block.settings.rating != blank -%}
+                      <span class="pm-rating__label">Excellent {{ block.settings.rating }}</span>
+                      <span class="pm-rating__sep" aria-hidden="true">|</span>
+                    {%- endif -%}
+                    <a class="pm-rating__link" href="#reviews">{{ block.settings.text }}</a>
+                  </span>
+                </div>
+              {%- when 'title' -%}
+                                <div class="product__title pm-titlebox" {{ block.shopify_attributes }}>
+                  {%- if product.tags contains 'bestseller' or product.tags contains 'onsale' -%}
+                    <div class="pm-badges">
+                      {%- if product.tags contains 'onsale' -%}
+                        {%- assign discount_percent = 0 -%}
+                        {%- if product.compare_at_price > product.price -%}
+                          {%- assign discount_percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+                        {%- endif -%}
+                        <span class="pm-badge pm-badge--ink">{% if discount_percent > 0 %}-{{ discount_percent }}%{% else %}Sale{% endif %}</span>
+                      {%- endif -%}
+                      {%- if product.tags contains 'bestseller' -%}
+                        <span class="pm-badge pm-badge--outline">Bestseller</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                  <h1 class="pm-h1">{{ product.title }}</h1>
+                </div>
+              {%- when 'inspired_by' -%}
+                {%- assign fmx_insp_name = product.metafields.custom.inspiration.value.name | default: product.metafields.custom.inspired_by.value.title -%}
+                {%- if fmx_insp_name != blank -%}
+                  <p class="pm-subtitle" {{ block.shopify_attributes }}>Inspired by <span class="inspiration_heading" data-wg-notranslate>{{ fmx_insp_name }}</span></p>
+                {%- endif -%}
+              {%- when 'selling_points' -%}
+                                {%- capture fmx_check -%}<svg class="pm-benefits__icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="currentColor"/><path d="M6.6 11.4l2.9 2.9 5.9-5.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+                {%- capture fmx_benefits -%}
+                  {%- assign fmx_points = product.metafields.custom.selling_points.value -%}
+                  {%- if block.settings.benefit_1 == blank and block.settings.benefit_2 == blank and block.settings.benefit_3 == blank and fmx_points != blank -%}
+                    {%- for item in fmx_points -%}
+                      {%- if item != blank -%}
+                        <li class="pm-benefits__item">{{ fmx_check }}<span>{{ item }}</span></li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- if block.settings.benefit_1 != blank -%}
+                      <li class="pm-benefits__item">{{ fmx_check }}<span>{{ block.settings.benefit_1 }}</span></li>
+                    {%- endif -%}
+                    {%- if block.settings.benefit_2 != blank -%}
+                      <li class="pm-benefits__item">{{ fmx_check }}<span>{{ block.settings.benefit_2 }}</span></li>
+                    {%- endif -%}
+                    {%- if block.settings.benefit_3 != blank -%}
+                      <li class="pm-benefits__item">{{ fmx_check }}<span>{{ block.settings.benefit_3 }}</span></li>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endcapture -%}
+                {%- if fmx_benefits != blank -%}
+                  <div {{ block.shopify_attributes }}>
+                    <ul class="pm-benefits">{{ fmx_benefits }}</ul>
+                  </div>
+                {%- endif -%}
+              {%- when 'scent_description' -%}
+                {%- if product.metafields.custom.short_description != blank -%}
+                  <div class="pm-sdesc" {{ block.shopify_attributes }}>{{ product.metafields.custom.short_description | metafield_tag }}</div>
+                {%- endif -%}
+              {%- when 'custom_liquid' -%}
+                {{ block.settings.custom_liquid }}
+              {%- when 'quantity_breaker' -%}
+                <div class="fmx-quantity-breaker" {{ block.shopify_attributes }}>
+                  {% render 'fmx-quantity-breaker',
+                    product: product,
+                    section: section,
+                    picker_collection: block.settings.picker_collection,
+                    size_order: block.settings.size_order,
+                    default_size: block.settings.default_size,
+                    tier_qtys: block.settings.tier_qtys,
+                    default_qty: block.settings.default_qty,
+                    discount_percent: block.settings.discount_percent,
+                    discount_min_qty: block.settings.discount_min_qty
+                  %}
+                </div>
+              {%- when 'description' -%}
+                {%- if product.description != blank -%}
+                  <div class="fmx-description pm-accordion" {{ block.shopify_attributes }}>
+                    <details{% if block.settings.open %} open{% endif %}>
+                      <summary>{{ block.settings.heading | escape }}</summary>
+                      <div class="rte">{{ product.description }}</div>
+                    </details>
+                  </div>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+</product-info>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial product page",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "font_picker",
+      "id": "fmx_font_body",
+      "label": "Body font",
+      "default": "figtree_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "fmx_font_heading",
+      "label": "Heading font",
+      "default": "figtree_n8"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 8
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_rating_text",
+      "name": "Rating row",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Average rating",
+          "info": "Adds \"Excellent 4.7\". Leave empty when the text already has the number."
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1
+    },
+    {
+      "type": "inspired_by",
+      "name": "Inspired by",
+      "limit": 1
+    },
+    {
+      "type": "selling_points",
+      "name": "Selling points",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "When all three are empty, the product's custom.selling_points list is shown."
+        },
+        {
+          "type": "text",
+          "id": "benefit_1",
+          "label": "Benefit 1"
+        },
+        {
+          "type": "text",
+          "id": "benefit_2",
+          "label": "Benefit 2"
+        },
+        {
+          "type": "text",
+          "id": "benefit_3",
+          "label": "Benefit 3"
+        }
+      ]
+    },
+    {
+      "type": "scent_description",
+      "name": "Short description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the product metafield custom.short_description. Hidden when empty."
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    },
+    {
+      "type": "quantity_breaker",
+      "name": "Quantity + add to cart",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Discount"
+        },
+        {
+          "type": "paragraph",
+          "content": "Shows prices only. Keep these two in step with the automatic discount in Shopify admin > Discounts."
+        },
+        {
+          "type": "range",
+          "id": "discount_percent",
+          "label": "Discount",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "discount_min_qty",
+          "label": "From this many bottles",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "type": "header",
+          "content": "Quantities"
+        },
+        {
+          "type": "text",
+          "id": "tier_qtys",
+          "label": "Quantities offered",
+          "default": "3,2,1",
+          "info": "Top to bottom, separated by commas."
+        },
+        {
+          "type": "text",
+          "id": "default_qty",
+          "label": "Preselected quantity",
+          "default": "1"
+        },
+        {
+          "type": "collection",
+          "id": "picker_collection",
+          "label": "Shower gel collection",
+          "info": "Lets customers mix scents in a bundle. Only products on this template are listed. Empty: the bundle holds the product on screen."
+        },
+        {
+          "type": "header",
+          "content": "Sizes"
+        },
+        {
+          "type": "text",
+          "id": "size_order",
+          "label": "Size order (ml)",
+          "info": "For example 200 or 400,200."
+        },
+        {
+          "type": "text",
+          "id": "default_size",
+          "label": "Preselected size (ml)",
+          "default": "200"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Description"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

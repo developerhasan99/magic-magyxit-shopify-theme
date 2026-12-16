@@ -1,0 +1,11 @@
+{%- comment -%} Payment icons under the buy button: the methods this store's checkout offers. {%- endcomment -%}
+<style>
+  .fmx-pay-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 24px auto 0; padding: 0; list-style: none; }
+  .fmx-pay-icons > li { flex: 0 0 38px; margin: 0; }
+  .fmx-pay-icons__icon { display: block; width: 100%; height: auto; }
+</style>
+<ul class="fmx-pay-icons" role="list" aria-label="Payment methods">
+  {%- for type in shop.enabled_payment_types -%}
+    <li data-wg-notranslate>{{ type | payment_type_svg_tag: class: 'fmx-pay-icons__icon' }}</li>
+  {%- endfor -%}
+</ul>

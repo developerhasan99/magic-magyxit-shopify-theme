@@ -1,0 +1,102 @@
+{%- comment -%}
+  Editorial product gallery: every image of the product, in admin order. Below 990px a swipe slider with a thumbnail
+  column, from 990px one large image with arrows and a thumbnail row. Swiper is loaded by layout/theme.liquid.
+  Usage: {% render 'fmx-media-gallery', product: product, section: section %}
+{%- endcomment -%}
+{%- assign gid = section.id | default: product.id -%}
+<div id="pm-gallery-{{ gid }}" class="pm-gallery">
+  <div class="pm-gallery__row">
+    <div id="productSwiper-{{ gid }}" class="swiper">
+      <div class="swiper-wrapper">
+        {%- for image in product.images -%}
+          <img
+            src="{{ image | image_url: width: 1500 }}"
+            srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
+            sizes="(min-width: 990px) 50vw, 100vw"
+            alt="{{ image.alt | default: product.title | escape }}"
+            height="{{ image.height }}"
+            width="{{ image.width }}"
+            {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            class="productSwiperImage swiper-slide">
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+  {%- if product.images.size > 1 -%}
+    <div class="pm-gallery__bar">
+    <span class="pm-gallery__count" aria-live="polite"><span data-fmx-current>1</span> / {{ product.images.size }}</span>
+    <div class="pm-gallery__arrows">
+      <button type="button" class="pm-gallery__arrow" id="fmxGalleryPrev-{{ gid }}" aria-label="Previous image">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="pm-gallery__arrow" id="fmxGalleryNext-{{ gid }}" aria-label="Next image">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pm-gallery__side">
+    <div id="productThumbnails-{{ gid }}" class="swiper pm-gallery__thumbs">
+      <div class="swiper-wrapper">
+        {%- for image in product.images -%}
+          <img
+            src="{{ image | image_url: width: 200, height: 200 }}"
+            alt=""
+            height="150"
+            width="150"
+            loading="lazy"
+            class="productThumbnail swiper-slide">
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // One Swiper at every width. Below 990: thumbnails in a column right of the image (swipe, no arrows).
+    // From 990: one large image, counter + arrows bar under it, thumbnail row below.
+    (function () {
+      var gallery = document.getElementById('pm-gallery-{{ gid }}');
+      var mainSwiper = null;
+      var thumbsSwiper = null;
+
+      function build() {
+        if (mainSwiper || typeof Swiper === 'undefined') return;
+
+        thumbsSwiper = new Swiper('#productThumbnails-{{ gid }}', {
+          slidesPerView: 'auto',
+          spaceBetween: 4,
+          freeMode: true,
+          watchSlidesProgress: true,
+          watchOverflow: true,
+          direction: 'vertical',
+          slideToClickedSlide: true,
+          breakpoints: { 990: { direction: 'horizontal', spaceBetween: 14 } }
+        });
+
+        mainSwiper = new Swiper('#productSwiper-{{ gid }}', {
+          slidesPerView: 1,
+          spaceBetween: 0,
+          observer: true,
+          observeParents: true,
+          navigation: { prevEl: '#fmxGalleryPrev-{{ gid }}', nextEl: '#fmxGalleryNext-{{ gid }}' },
+          thumbs: { swiper: thumbsSwiper }
+        });
+
+        var current = gallery && gallery.querySelector('[data-fmx-current]');
+        if (current) {
+          mainSwiper.on('slideChange', function () { current.textContent = mainSwiper.realIndex + 1; });
+        }
+      }
+
+      function initProductGallerySwiper() {
+        build();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initProductGallerySwiper);
+      } else {
+        initProductGallerySwiper();
+      }
+    })();
+  </script>
+  {%- endif -%}
+</div>
