@@ -97,7 +97,7 @@
 {% if it_image %}
   <script>
     (function () {
-      // Scent breakdown image per Weglot language (falls back to Italian)
+      // Scent breakdown image per page language (falls back to Italian)
       var localImages = {
         it: {{ it_image | image_url: width: 1080 | json }},
         es: {{ es_image | image_url: width: 1080 | json }},
@@ -113,13 +113,9 @@
       }
 
       function init() {
-        if (!window.Weglot) return;
-        if (typeof Weglot.getCurrentLang === 'function' && Weglot.getCurrentLang()) {
-          changeLocalImage(Weglot.getCurrentLang());
+          var l = (document.documentElement.lang || '').slice(0, 2);
+          if (l) changeLocalImage(l);
         }
-        Weglot.on('initialized', function () { changeLocalImage(Weglot.getCurrentLang()); });
-        Weglot.on('languageChanged', changeLocalImage);
-      }
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
