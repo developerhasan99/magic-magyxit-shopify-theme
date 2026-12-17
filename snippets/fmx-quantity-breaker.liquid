@@ -5,6 +5,7 @@
   - picker_collection: collection the bundle picker lists (only products on this same template are shown). Blank = the
     product on screen fills every slot.
   - size_order / default_size: ml values, e.g. '200'
+  - show_tiers: false hides the quantity cards and sells one bottle at a time, with a subtotal line for the price
   - tier_qtys: quantities offered, e.g. '3,2,1'; default_qty: the one preselected
   - discount_percent / discount_min_qty: must match the automatic discount in Shopify admin. 0 = show no discount.
 {% endcomment %}
@@ -38,6 +39,10 @@
   assign qb_min = discount_min_qty | default: 2 | plus: 0
   assign qb_qtys = tier_qtys | default: '3,2,1' | remove: ' ' | split: ','
   assign qb_default = default_qty | default: '1' | append: '' | strip
+  if show_tiers == false
+    assign qb_qtys = '1' | split: ','
+    assign qb_default = '1'
+  endif
   assign selected_size_key = selected_variant.title | downcase | remove: ' '
 %}
 
@@ -289,6 +294,7 @@
     </div>
   {% endif %}
 
+  {% unless show_tiers == false %}
   <h2 class="m-0 text-sm md:text-base font-semibold !mt-4 mb-2">
     Choose quantity
   </h2>
@@ -458,6 +464,7 @@
       </div>
     </template>
   </div>
+  {% endunless %}
 
   <product-form
     @submit.capture="$store.qb.prepareSubmit($event)"
@@ -504,6 +511,16 @@
             :disabled="$store.qb.selectedTier.total === 1">
         </span>
       </template>
+
+      {% if show_tiers == false %}
+        <div class="pm-subtotal">
+          <span>Subtotal</span>
+          <span class="fmx-subtotal__price" role="status">
+            <span class="compare-price pm-subtotal__compare"{% unless selected_variant.compare_at_price > selected_variant.price %} style="display: none;"{% endunless %}>{{ selected_variant.compare_at_price | money }}</span>
+            <span class="current-price pm-subtotal__value">{{ selected_variant.price | money }}</span>
+          </span>
+        </div>
+      {% endif %}
 
       <button
         type="submit"

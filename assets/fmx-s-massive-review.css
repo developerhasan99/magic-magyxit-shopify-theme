@@ -142,3 +142,11 @@
 .premium .pm-reviews [hidden] {
   display: none;
 }
+/* Align the review heading with the review cards */
+@media screen and (min-width: 990px) {
+  .premium .pm-reviews--bundle-aligned .pm-reviews__head {
+    max-width: 1080px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

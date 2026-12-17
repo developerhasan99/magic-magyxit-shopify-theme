@@ -118,6 +118,16 @@
                   {%- endif -%}
                   <h1 class="pm-h1">{{ product.title }}</h1>
                 </div>
+              {%- when 'ph_badges' -%}
+                {%- comment -%} Pheromone chips under the title: up to 3 short labels with icons. {%- endcomment -%}
+                {%- if block.settings.chip_1 != blank or block.settings.chip_2 != blank or block.settings.chip_3 != blank -%}
+                  {{ 'ph-pheromone.css' | asset_url | stylesheet_tag }}
+                  <ul class="ph-chips" role="list" {{ block.shopify_attributes }}>
+                    {%- if block.settings.chip_1 != blank -%}<li class="ph-chip ph-chip--first">{%- render 'ph-icon', icon: block.settings.icon_1, size: 15, stroke: 1.7 -%}{{ block.settings.chip_1 | escape }}</li>{%- endif -%}
+                    {%- if block.settings.chip_2 != blank -%}<li class="ph-chip">{%- render 'ph-icon', icon: block.settings.icon_2, size: 15, stroke: 1.7 -%}{{ block.settings.chip_2 | escape }}</li>{%- endif -%}
+                    {%- if block.settings.chip_3 != blank -%}<li class="ph-chip">{%- render 'ph-icon', icon: block.settings.icon_3, size: 15, stroke: 1.7 -%}{{ block.settings.chip_3 | escape }}</li>{%- endif -%}
+                  </ul>
+                {%- endif -%}
               {%- when 'inspired_by' -%}
                 {%- assign fmx_insp_name = product.metafields.custom.inspiration.value.name | default: product.metafields.custom.inspired_by.value.title -%}
                 {%- if fmx_insp_name != blank -%}
@@ -164,6 +174,7 @@
                     picker_collection: block.settings.picker_collection,
                     size_order: block.settings.size_order,
                     default_size: block.settings.default_size,
+                    show_tiers: block.settings.show_quantity_breaker,
                     tier_qtys: block.settings.tier_qtys,
                     default_qty: block.settings.default_qty,
                     discount_percent: block.settings.discount_percent,
@@ -270,6 +281,127 @@
       "limit": 1
     },
     {
+      "type": "ph_badges",
+      "name": "Pheromone badges",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_1",
+          "label": "Icon 1",
+          "default": "flame",
+          "options": [
+            {
+              "value": "flame",
+              "label": "Flame"
+            },
+            {
+              "value": "layers",
+              "label": "Layers"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "drop",
+              "label": "Drop"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "chip_1",
+          "label": "Badge 1",
+          "default": "Pheromone-infused"
+        },
+        {
+          "type": "select",
+          "id": "icon_2",
+          "label": "Icon 2",
+          "default": "layers",
+          "options": [
+            {
+              "value": "flame",
+              "label": "Flame"
+            },
+            {
+              "value": "layers",
+              "label": "Layers"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "drop",
+              "label": "Drop"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "chip_2",
+          "label": "Badge 2",
+          "default": "Matches the UTIQUE perfume"
+        },
+        {
+          "type": "select",
+          "id": "icon_3",
+          "label": "Icon 3",
+          "default": "leaf",
+          "options": [
+            {
+              "value": "flame",
+              "label": "Flame"
+            },
+            {
+              "value": "layers",
+              "label": "Layers"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "drop",
+              "label": "Drop"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "chip_3",
+          "label": "Badge 3",
+          "default": "Vegan"
+        }
+      ]
+    },
+    {
       "type": "inspired_by",
       "name": "Inspired by",
       "limit": 1
@@ -327,6 +459,13 @@
       "name": "Quantity + add to cart",
       "limit": 1,
       "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity_breaker",
+          "label": "Show quantity selector",
+          "info": "Off: one bottle at a time, with a subtotal. The discount and quantity settings below are then not used.",
+          "default": true
+        },
         {
           "type": "header",
           "content": "Discount"
