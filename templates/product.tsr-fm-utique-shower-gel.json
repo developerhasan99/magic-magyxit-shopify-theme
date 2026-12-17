@@ -23,6 +23,17 @@
           "type": "title",
           "settings": {}
         },
+        "ph_badges_1": {
+          "type": "ph_badges",
+          "settings": {
+            "icon_1": "flame",
+            "chip_1": "Pheromone-infused",
+            "icon_2": "layers",
+            "chip_2": "Matches the UTIQUE perfume",
+            "icon_3": "leaf",
+            "chip_3": "Vegan"
+          }
+        },
         "inspired_by": {
           "type": "inspired_by",
           "settings": {}
@@ -47,6 +58,7 @@
             "discount_min_qty": 2,
             "tier_qtys": "3,2,1",
             "default_qty": "1",
+            "picker_collection": "",
             "size_order": "200",
             "default_size": "200"
           }
@@ -56,17 +68,6 @@
           "settings": {
             "heading": "Description",
             "open": false
-          }
-        },
-        "ph_badges_1": {
-          "type": "ph_badges",
-          "settings": {
-            "icon_1": "flame",
-            "chip_1": "Pheromone-infused",
-            "icon_2": "layers",
-            "chip_2": "Matches the UTIQUE perfume",
-            "icon_3": "leaf",
-            "chip_3": "Vegan"
           }
         }
       },
@@ -88,135 +89,169 @@
         "padding_bottom": 56
       }
     },
-    "fmx_product_rail": {
-      "type": "fmx-product-rail",
-      "settings": {
-        "heading": "Discover our new scents",
-        "collection": "new-scents",
-        "products_count": 10,
-        "color_scheme": "scheme-1",
-        "padding_top": 16,
-        "padding_bottom": 80
-      }
-    },
-    "fmx_faq": {
-      "type": "fmx-faq",
+    "ph_benefits": {
+      "type": "ph-benefits",
       "blocks": {
-        "collapsible_row_1": {
-          "type": "collapsible_row",
+        "ph_benefit_1": {
+          "type": "benefit",
           "settings": {
-            "heading": "What makes UTIQUE shower gel special?",
-            "row_content": "<p>UTIQUE shower gel turns your shower into a captivating ritual that pampers your senses. Its innovative ingredients help improve the condition of your skin and leave it silky smooth, wrapped in a seductive fragrance with a calming effect.</p><p>The result? You feel completely relaxed. Treat yourself to a moment of pure pleasure with luxurious UTIQUE shower gel.</p>"
+            "icon": "flame",
+            "title": "Pheromone-infused",
+            "text": "Pheromones in the formula give the scent an extra dimension."
           }
         },
-        "collapsible_row_2": {
-          "type": "collapsible_row",
+        "ph_benefit_2": {
+          "type": "benefit",
           "settings": {
-            "heading": "What is Biohydration Plus™?",
-            "row_content": "<p>Biohydration Plus™ is an innovative complex that helps improve the condition of your skin and leaves it feeling pleasantly hydrated.</p><p>The formula cleanses gently without drying out the skin, so it feels soft and silky after every shower.</p>"
+            "icon": "layers",
+            "title": "Same scent as the perfume",
+            "text": "The same fragrance composition as the UTIQUE perfume."
           }
         },
-        "collapsible_row_3": {
-          "type": "collapsible_row",
+        "ph_benefit_3": {
+          "type": "benefit",
           "settings": {
-            "heading": "Can I use it together with my perfume?",
-            "row_content": "<p>Yes! UTIQUE shower gel is made with the same refined fragrance compositions as the UTIQUE perfumes. Use it as the first step of your scent layering to intensify the fragrance and make it last longer through the day.</p>"
+            "icon": "drop",
+            "title": "Biohydration Plus™",
+            "text": "Cleanses gently without drying out the skin."
           }
         },
-        "collapsible_row_4": {
-          "type": "collapsible_row",
+        "ph_benefit_4": {
+          "type": "benefit",
           "settings": {
-            "heading": "How long does the scent last after showering?",
-            "row_content": "<p>The shower gel leaves a captivating, relaxing scent on your skin. How long it lasts depends on your skin type and how much you use. For the best result, gently pat your skin dry and finish with your favourite perfume.</p>"
-          }
-        },
-        "collapsible_row_5": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "Are your shower gels vegan and cruelty-free?",
-            "row_content": "<p>Yes. Our shower gels are <strong>vegan</strong> and <strong>cruelty-free</strong>.</p>"
-          }
-        },
-        "collapsible_row_6": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "What if I don't like the scent?",
-            "row_content": "<p>Our 60-Day Fragrance Satisfaction Guarantee has you covered. Contact our customer service within 60 days of delivery and choose between store credit or a fragrance exchange. The conditions are in our <a href=\"/policies/refund-policy\">refund policy</a>. Your statutory right of withdrawal is not affected.</p>"
-          }
-        },
-        "collapsible_row_7": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "How long does delivery take?",
-            "row_content": "<p>We process your order within 1–2 business days. It is then delivered within 2–7 business days, and you receive a tracking link by email as soon as it ships.</p>"
-          }
-        },
-        "collapsible_row_8": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "Legal Notice",
-            "row_content": "<p>Fragrance compositions are not inherently protected by intellectual property rights and may therefore be freely reproduced and used as a source of inspiration. </p><p>This explains why many branded perfumes are very similar and sometimes difficult to distinguish from one another. </p><p>Similarly, Magyx perfumes may be inspired by other fragrances and described as belonging to the same olfactory category as other perfumes. Please note that all third-party fragrance names mentioned on our website belong exclusively to their respective owners and are provided for informational purposes only. </p><p>They should under no circumstances be confused with products sold under those names. Magyx Parfums is not affiliated with, endorsed by, or recommended by any of the third-party brands mentioned.</p>"
-          }
-        },
-        "ph_faq_1": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "What does pheromone-infused mean?",
-            "row_content": "<p>The formula contains pheromones as part of the fragrance experience. Use the shower gel just as you normally would, and the scent stays with you when you step out of the shower.</p>"
-          }
-        },
-        "ph_faq_2": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "Will other people notice a difference?",
-            "row_content": "<p>The first thing people notice is the scent. How it is perceived varies from person to person, so we do not promise any particular effect. If you want the scent to last longer, finish with the UTIQUE perfume in the same scent.</p>"
+            "icon": "leaf",
+            "title": "Vegan formula",
+            "text": "Vegan and cruelty-free."
           }
         }
       },
       "block_order": [
-        "ph_faq_1",
-        "ph_faq_2",
-        "collapsible_row_1",
-        "collapsible_row_2",
-        "collapsible_row_3",
-        "collapsible_row_4",
-        "collapsible_row_5",
-        "collapsible_row_6",
-        "collapsible_row_7",
-        "collapsible_row_8"
+        "ph_benefit_1",
+        "ph_benefit_2",
+        "ph_benefit_3",
+        "ph_benefit_4"
       ],
       "settings": {
-        "caption": "",
-        "heading": "Frequently asked questions",
-        "heading_alignment": "center",
-        "closing_text": "",
-        "color_scheme": "scheme-1",
-        "open_first_collapsible_row": false,
+        "eyebrow": "Pheromone-infused shower gel",
+        "heading_1": "Pheromones in the formula.",
+        "heading_2": "Made to be noticed.",
+        "text": "",
+        "image": "shopify://shop_images/utique-pheromone-mood-1_47b3284e-b72a-4a0b-aebf-6b10d4e7db2a.png",
+        "badge_top": "With",
+        "badge_main": "Pheromones",
+        "badge_bottom": "in the formula",
         "padding_top": 96,
-        "padding_bottom": 80
+        "padding_bottom": 96
       }
     },
-    "fmx_scent_notes": {
-      "type": "fmx-scent-notes",
-      "disabled": true,
+    "ph_duo": {
+      "type": "ph-duo",
+      "blocks": {
+        "ph_item_1": {
+          "type": "item",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Velvety foam"
+          }
+        },
+        "ph_item_2": {
+          "type": "item",
+          "settings": {
+            "icon": "drop",
+            "text": "Does not dry out the skin"
+          }
+        },
+        "ph_item_3": {
+          "type": "item",
+          "settings": {
+            "icon": "leaf",
+            "text": "Vegan & cruelty-free"
+          }
+        },
+        "ph_step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Lather up.",
+            "text": "Massage a small amount onto wet skin."
+          }
+        },
+        "ph_step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Rinse and pat dry.",
+            "text": "Don't rub, so the scent stays on your skin."
+          }
+        },
+        "ph_step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Finish with the perfume.",
+            "text": "The same scent as a perfume."
+          }
+        }
+      },
+      "block_order": [
+        "ph_item_1",
+        "ph_item_2",
+        "ph_item_3",
+        "ph_step_1",
+        "ph_step_2",
+        "ph_step_3"
+      ],
       "settings": {
-        "color_scheme": "scheme-4",
-        "band_background": "#000000",
-        "heading": "Scent notes",
-        "label_top": "Top",
-        "label_heart": "Heart",
-        "label_base": "Base",
-        "show_attributes": true,
-        "label_family": "Fragrance family",
-        "label_occasion": "Occasion",
-        "label_season": "Season",
-        "padding_top": 80,
-        "padding_bottom": 80
+        "background": "white",
+        "media_right": false,
+        "eyebrow": "How it feels in the shower",
+        "heading_1": "Velvety foam.",
+        "heading_2": "Silky-smooth skin.",
+        "text": "",
+        "image": "shopify://shop_images/utique-lather-1_40508a58-94e3-4512-a18f-34051c84fa35.png",
+        "use_product_image": true,
+        "steps_title": "How to use it",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "ph_layering": {
+      "type": "ph-layering",
+      "settings": {
+        "background": "cream",
+        "eyebrow": "Scent layering",
+        "heading_1": "Shower gel first, perfume on top.",
+        "heading_2": "",
+        "heading_3": "The scent lasts longer.",
+        "text": "<p>The shower gel has the same fragrance composition as the UTIQUE perfume. Start in the shower and finish with the perfume to build the scent in two layers that last longer through the day.</p>",
+        "use_product_image": true,
+        "eq_a": "Shower gel",
+        "eq_b": "Perfume",
+        "eq_result": "Scent in two layers",
+        "timeline_enable": true,
+        "timeline_title": "How the layers build the scent",
+        "bar_1_label": "Perfume alone",
+        "bar_1_note": "Fades during the day",
+        "bar_1_value": 50,
+        "bar_2_label": "Shower gel + perfume",
+        "bar_2_note": "Intensified and extended",
+        "bar_2_value": 90,
+        "axis": "Morning, Midday, Afternoon, Evening",
+        "footnote": "Illustration. How long the scent lasts varies with skin type and the amount used.",
+        "button_label": "Find the perfume",
+        "button_link": "shopify://collections/black-utique",
+        "padding_top": 96,
+        "padding_bottom": 96
       }
     },
     "fmx_stacks_up": {
       "type": "fmx-stacks-up",
       "blocks": {
+        "ph_stack_1": {
+          "type": "stack",
+          "settings": {
+            "stack_heading": "Pheromone-infused",
+            "stack_subheading": "Pheromones in the formula",
+            "dupes_mark": "no"
+          }
+        },
         "stack_bYEPRF": {
           "type": "stack",
           "settings": {
@@ -270,14 +305,6 @@
           "settings": {
             "stack_heading": "60-day satisfaction guarantee",
             "stack_subheading": "Not your scent? Get store credit or an exchange",
-            "dupes_mark": "no"
-          }
-        },
-        "ph_stack_1": {
-          "type": "stack",
-          "settings": {
-            "stack_heading": "Pheromone-infused",
-            "stack_subheading": "Pheromones in the formula",
             "dupes_mark": "no"
           }
         }
@@ -741,157 +768,135 @@
         "padding_bottom": 96
       }
     },
+    "fmx_faq": {
+      "type": "fmx-faq",
+      "blocks": {
+        "ph_faq_1": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What does pheromone-infused mean?",
+            "row_content": "<p>The formula contains pheromones as part of the fragrance experience. Use the shower gel just as you normally would, and the scent stays with you when you step out of the shower.</p>"
+          }
+        },
+        "ph_faq_2": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Will other people notice a difference?",
+            "row_content": "<p>The first thing people notice is the scent. How it is perceived varies from person to person, so we do not promise any particular effect. If you want the scent to last longer, finish with the UTIQUE perfume in the same scent.</p>"
+          }
+        },
+        "collapsible_row_1": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What makes UTIQUE shower gel special?",
+            "row_content": "<p>UTIQUE shower gel turns your shower into a captivating ritual that pampers your senses. Its innovative ingredients help improve the condition of your skin and leave it silky smooth, wrapped in a seductive fragrance with a calming effect.</p><p>The result? You feel completely relaxed. Treat yourself to a moment of pure pleasure with luxurious UTIQUE shower gel.</p>"
+          }
+        },
+        "collapsible_row_2": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What is Biohydration Plus™?",
+            "row_content": "<p>Biohydration Plus™ is an innovative complex that helps improve the condition of your skin and leaves it feeling pleasantly hydrated.</p><p>The formula cleanses gently without drying out the skin, so it feels soft and silky after every shower.</p>"
+          }
+        },
+        "collapsible_row_3": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Can I use it together with my perfume?",
+            "row_content": "<p>Yes! UTIQUE shower gel is made with the same refined fragrance compositions as the UTIQUE perfumes. Use it as the first step of your scent layering to intensify the fragrance and make it last longer through the day.</p>"
+          }
+        },
+        "collapsible_row_4": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How long does the scent last after showering?",
+            "row_content": "<p>The shower gel leaves a captivating, relaxing scent on your skin. How long it lasts depends on your skin type and how much you use. For the best result, gently pat your skin dry and finish with your favourite perfume.</p>"
+          }
+        },
+        "collapsible_row_5": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Are your shower gels vegan and cruelty-free?",
+            "row_content": "<p>Yes. Our shower gels are <strong>vegan</strong> and <strong>cruelty-free</strong>.</p>"
+          }
+        },
+        "collapsible_row_6": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What if I don't like the scent?",
+            "row_content": "<p>Our 60-Day Fragrance Satisfaction Guarantee has you covered. Contact our customer service within 60 days of delivery and choose between store credit or a fragrance exchange. The conditions are in our <a href=\"/policies/refund-policy\">refund policy</a>. Your statutory right of withdrawal is not affected.</p>"
+          }
+        },
+        "collapsible_row_7": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How long does delivery take?",
+            "row_content": "<p>We process your order within 1–2 business days. It is then delivered within 2–7 business days, and you receive a tracking link by email as soon as it ships.</p>"
+          }
+        },
+        "collapsible_row_8": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Legal Notice",
+            "row_content": "<p>Fragrance compositions are not inherently protected by intellectual property rights and may therefore be freely reproduced and used as a source of inspiration. </p><p>This explains why many branded perfumes are very similar and sometimes difficult to distinguish from one another. </p><p>Similarly, Magyx perfumes may be inspired by other fragrances and described as belonging to the same olfactory category as other perfumes. Please note that all third-party fragrance names mentioned on our website belong exclusively to their respective owners and are provided for informational purposes only. </p><p>They should under no circumstances be confused with products sold under those names. Magyx Parfums is not affiliated with, endorsed by, or recommended by any of the third-party brands mentioned.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "ph_faq_1",
+        "ph_faq_2",
+        "collapsible_row_1",
+        "collapsible_row_2",
+        "collapsible_row_3",
+        "collapsible_row_4",
+        "collapsible_row_5",
+        "collapsible_row_6",
+        "collapsible_row_7",
+        "collapsible_row_8"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "Frequently asked questions",
+        "heading_alignment": "center",
+        "closing_text": "",
+        "color_scheme": "scheme-1",
+        "open_first_collapsible_row": false,
+        "padding_top": 96,
+        "padding_bottom": 80
+      }
+    },
+    "fmx_product_rail": {
+      "type": "fmx-product-rail",
+      "settings": {
+        "heading": "Discover our new scents",
+        "collection": "new-scents",
+        "products_count": 10,
+        "color_scheme": "scheme-1",
+        "padding_top": 16,
+        "padding_bottom": 80
+      }
+    },
+    "fmx_scent_notes": {
+      "type": "fmx-scent-notes",
+      "disabled": true,
+      "settings": {
+        "color_scheme": "scheme-4",
+        "band_background": "#000000",
+        "heading": "Scent notes",
+        "label_top": "Top",
+        "label_heart": "Heart",
+        "label_base": "Base",
+        "show_attributes": true,
+        "label_family": "Fragrance family",
+        "label_occasion": "Occasion",
+        "label_season": "Season",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
     "floating-atc": {
       "type": "floating-atc",
       "settings": {}
-    },
-    "ph_benefits": {
-      "type": "ph-benefits",
-      "blocks": {
-        "ph_benefit_1": {
-          "type": "benefit",
-          "settings": {
-            "icon": "flame",
-            "title": "Pheromone-infused",
-            "text": "Pheromones in the formula give the scent an extra dimension."
-          }
-        },
-        "ph_benefit_2": {
-          "type": "benefit",
-          "settings": {
-            "icon": "layers",
-            "title": "Same scent as the perfume",
-            "text": "The same fragrance composition as the UTIQUE perfume."
-          }
-        },
-        "ph_benefit_3": {
-          "type": "benefit",
-          "settings": {
-            "icon": "drop",
-            "title": "Biohydration Plus™",
-            "text": "Cleanses gently without drying out the skin."
-          }
-        },
-        "ph_benefit_4": {
-          "type": "benefit",
-          "settings": {
-            "icon": "leaf",
-            "title": "Vegan formula",
-            "text": "Vegan and cruelty-free."
-          }
-        }
-      },
-      "block_order": [
-        "ph_benefit_1",
-        "ph_benefit_2",
-        "ph_benefit_3",
-        "ph_benefit_4"
-      ],
-      "settings": {
-        "heading_1": "Pheromones in the formula.",
-        "heading_2": "Made to be noticed.",
-        "badge_top": "With",
-        "badge_main": "Pheromones",
-        "badge_bottom": "in the formula",
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "eyebrow": "Pheromone-infused shower gel"
-      }
-    },
-    "ph_duo": {
-      "type": "ph-duo",
-      "blocks": {
-        "ph_item_1": {
-          "type": "item",
-          "settings": {
-            "icon": "sparkle",
-            "text": "Velvety foam"
-          }
-        },
-        "ph_item_2": {
-          "type": "item",
-          "settings": {
-            "icon": "drop",
-            "text": "Does not dry out the skin"
-          }
-        },
-        "ph_item_3": {
-          "type": "item",
-          "settings": {
-            "icon": "leaf",
-            "text": "Vegan & cruelty-free"
-          }
-        },
-        "ph_step_1": {
-          "type": "step",
-          "settings": {
-            "title": "Lather up.",
-            "text": "Massage a small amount onto wet skin."
-          }
-        },
-        "ph_step_2": {
-          "type": "step",
-          "settings": {
-            "title": "Rinse and pat dry.",
-            "text": "Don't rub, so the scent stays on your skin."
-          }
-        },
-        "ph_step_3": {
-          "type": "step",
-          "settings": {
-            "title": "Finish with the perfume.",
-            "text": "The same scent as a perfume."
-          }
-        }
-      },
-      "block_order": [
-        "ph_item_1",
-        "ph_item_2",
-        "ph_item_3",
-        "ph_step_1",
-        "ph_step_2",
-        "ph_step_3"
-      ],
-      "settings": {
-        "heading_1": "Velvety foam.",
-        "heading_2": "Silky-smooth skin.",
-        "use_product_image": true,
-        "steps_title": "How to use it",
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "background": "white",
-        "media_right": false,
-        "eyebrow": "How it feels in the shower"
-      }
-    },
-    "ph_layering": {
-      "type": "ph-layering",
-      "settings": {
-        "eyebrow": "Scent layering",
-        "heading_1": "Shower gel first, perfume on top.",
-        "heading_2": "",
-        "heading_3": "The scent lasts longer.",
-        "text": "<p>The shower gel has the same fragrance composition as the UTIQUE perfume. Start in the shower and finish with the perfume to build the scent in two layers that last longer through the day.</p>",
-        "use_product_image": true,
-        "eq_a": "Shower gel",
-        "eq_b": "Perfume",
-        "eq_result": "Scent in two layers",
-        "timeline_enable": true,
-        "timeline_title": "How the layers build the scent",
-        "bar_1_label": "Perfume alone",
-        "bar_1_note": "Fades during the day",
-        "bar_1_value": 50,
-        "bar_2_label": "Shower gel + perfume",
-        "bar_2_note": "Intensified and extended",
-        "bar_2_value": 90,
-        "axis": "Morning, Midday, Afternoon, Evening",
-        "footnote": "Illustration. How long the scent lasts varies with skin type and the amount used.",
-        "button_label": "Find the perfume",
-        "button_link": "shopify://collections/black-utique",
-        "padding_top": 96,
-        "padding_bottom": 96,
-        "background": "cream"
-      }
     }
   },
   "order": [
