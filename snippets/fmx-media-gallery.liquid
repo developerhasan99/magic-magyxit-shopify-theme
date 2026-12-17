@@ -1,9 +1,28 @@
 {%- comment -%}
-  Editorial product gallery: every image of the product, in admin order. Below 990px a swipe slider with a thumbnail
-  column, from 990px one large image with arrows and a thumbnail row. Swiper is loaded by layout/theme.liquid.
+  Editorial product gallery: every image of the product, in admin order, then the images of one "marketing_images"
+  metaobject entry (section setting marketing_entry: its ID, the last number in its admin URL, or its handle).
+  One large image with a counter and arrows under it; thumbnails in a column right of it below 990px, in a row
+  from 990px. Swiper is loaded by layout/theme.liquid.
   Usage: {% render 'fmx-media-gallery', product: product, section: section %}
 {%- endcomment -%}
-{%- assign gid = section.id | default: product.id -%}
+{%- liquid
+  assign gid = section.id | default: product.id
+  assign marketing_entry = section.settings.marketing_entry | strip
+  assign marketing_images = nil
+  if marketing_entry != blank
+    for entry in shop.metaobjects.marketing_images.values
+      assign entry_id = entry.system.id | append: ''
+      if entry_id == marketing_entry or entry.system.handle == marketing_entry
+        assign marketing_images = entry.images.value
+        break
+      endif
+    endfor
+  endif
+  assign gallery_count = product.images.size
+  for image in marketing_images
+    assign gallery_count = gallery_count | plus: 1
+  endfor
+-%}
 <div id="pm-gallery-{{ gid }}" class="pm-gallery">
   <div class="pm-gallery__row">
     <div id="productSwiper-{{ gid }}" class="swiper">
@@ -19,12 +38,23 @@
             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
             class="productSwiperImage swiper-slide">
         {%- endfor -%}
+        {%- for image in marketing_images -%}
+          <img
+            src="{{ image | image_url: width: 1500 }}"
+            srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
+            sizes="(min-width: 990px) 50vw, 100vw"
+            alt="{{ image.alt | escape }}"
+            height="{{ image.height }}"
+            width="{{ image.width }}"
+            loading="lazy"
+            class="productSwiperImage swiper-slide marketing_image">
+        {%- endfor -%}
       </div>
     </div>
   </div>
-  {%- if product.images.size > 1 -%}
+  {%- if gallery_count > 1 -%}
     <div class="pm-gallery__bar">
-    <span class="pm-gallery__count" aria-live="polite"><span data-fmx-current>1</span> / {{ product.images.size }}</span>
+    <span class="pm-gallery__count" aria-live="polite"><span data-fmx-current>1</span> / {{ gallery_count }}</span>
     <div class="pm-gallery__arrows">
       <button type="button" class="pm-gallery__arrow" id="fmxGalleryPrev-{{ gid }}" aria-label="Previous image">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
@@ -46,12 +76,21 @@
             loading="lazy"
             class="productThumbnail swiper-slide">
         {%- endfor -%}
+        {%- for image in marketing_images -%}
+          <img
+            src="{{ image | image_url: width: 200, height: 200 }}"
+            alt=""
+            height="150"
+            width="150"
+            loading="lazy"
+            class="productThumbnail swiper-slide">
+        {%- endfor -%}
       </div>
     </div>
   </div>
 
   <script>
-    // One Swiper at every width. Below 990: thumbnails in a column right of the image (swipe, no arrows).
+    // One Swiper at every width. Below 990: thumbnails in a column right of the image (swipe or arrows).
     // From 990: one large image, counter + arrows bar under it, thumbnail row below.
     (function () {
       var gallery = document.getElementById('pm-gallery-{{ gid }}');
