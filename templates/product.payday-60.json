@@ -127,7 +127,7 @@
           "settings": {
             "heading": "Si tratta di acqua profumata?",
             "icon": "none",
-            "content": "<p>Sì, è acqua profumata: contiene fino al 19% di essenza. L'Eau de Toilette, ad esempio, ha una percentuale di essenza compresa tra il 5 e l'8%, mentre il contenuto di essenza è pari o superiore al 41%.</p>",
+            "content": "<p>Sì, è acqua profumata: contiene il 20% di essenza. L'Eau de Toilette, ad esempio, ha una percentuale di essenza compresa tra il 5 e l'8%, mentre il contenuto di essenza è pari o superiore al 41%.</p>",
             "page": ""
           }
         },
@@ -146,7 +146,7 @@
           "settings": {
             "heading": "Is it a perfumed water?",
             "icon": "none",
-            "content": "<p>Yes, it is a perfumed water – it contains up to 19% essence. Eau de Toilette, for example, has between 5 and 8%, and the essence is 41% and above.</p>",
+            "content": "<p>Yes, it is a perfumed water – it contains 20% essence. Eau de Toilette, for example, has between 5 and 8%, and the essence is 41% and above.</p>",
             "page": ""
           }
         },
