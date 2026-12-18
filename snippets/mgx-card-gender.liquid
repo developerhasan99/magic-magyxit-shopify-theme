@@ -11,6 +11,12 @@
       else
         assign cg_label = 'For her'
       endif
+    elsif cg_g contains 'man' or cg_g contains 'men'
+      if request.locale.iso_code == 'it'
+        assign cg_label = 'Per lui'
+      else
+        assign cg_label = 'For him'
+      endif
     endif
   endif
 -%}
