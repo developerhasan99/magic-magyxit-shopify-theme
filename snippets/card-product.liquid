@@ -167,6 +167,7 @@
             {%- endif -%}
 
             <span class="caption-large light">{{ block.settings.description | escape }}</span>
+            {%- render 'mgx-card-gender', p: card_product, cls: 'caption-large light' -%}
 
             {%- if show_rating and card_product.metafields.reviews.rating.value != blank -%}
               {% liquid

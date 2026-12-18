@@ -57,6 +57,7 @@
       {{ product.title }}
     </a>
   </h3>
+  {%- render 'mgx-card-gender', p: product, cls: 'text-xs mt-2 mb-0' -%}
 
   {% if product.metafields.custom.inspired_by != blank %}
     <div class="flex items-center gap-2 mt-2">
