@@ -1,6 +1,16 @@
 <div class="flex flex-col bg-white p-4 shadow-sm rounded-lg relative h-full">
-  {% if product.tags contains 'bestseller' or product.tags contains 'onsale' %}
-    <div class="absolute top-3 left-4 flex gap-4">
+  {%- liquid
+    assign pc_tags = product.tags | join: ',' | downcase | prepend: ',' | append: ','
+    assign pc_is_phero = false
+    if pc_tags contains ',pheromone,'
+      assign pc_is_phero = true
+    endif
+  -%}
+  {% if product.tags contains 'bestseller' or product.tags contains 'onsale' or pc_is_phero %}
+    <div class="absolute top-3 left-4 flex gap-4{% if pc_is_phero %} z-10{% endif %}">
+      {% if pc_is_phero %}
+        <div class="bg-black text-white px-2 py-1 text-xs rounded-full uppercase font-semibold">Pheromone+</div>
+      {% endif %}
       {% if product.tags contains 'bestseller' %}
         <div class="bg-blue-50 text-blue-600 px-2 py-1 text-xs rounded-full flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-star">

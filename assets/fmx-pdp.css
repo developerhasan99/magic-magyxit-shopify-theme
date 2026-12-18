@@ -801,3 +801,18 @@
 .premium .pb-2\.5 { padding-bottom: 10px; }
 .premium .size-11 { width: 44px; height: 44px; }
 .premium .min-w-6 { min-width: 24px; }
+
+/* Section setting "Hide image gallery" (hide_media): only the main image shows; the other slides,
+   the thumbnails and the counter + arrows bar are hidden (Swiper skips hidden slides). */
+.premium .pm-pdp.pm-pdp--main-only .pm-gallery__row .swiper-slide:not(:first-child),
+.premium .pm-pdp.pm-pdp--main-only .pm-gallery__bar,
+.premium .pm-pdp.pm-pdp--main-only .pm-gallery__side {
+  display: none;
+}
+
+@media (max-width: 989px) {
+  .premium .pm-pdp.pm-pdp--main-only .pm-gallery:has(.pm-gallery__thumbs .productThumbnail) {
+    display: block;
+    padding-right: 0;
+  }
+}
