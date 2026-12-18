@@ -52,7 +52,7 @@
       </div>
     </div>
   </div>
-  {%- if gallery_count > 1 -%}
+  {%- if gallery_count > 1 or template.suffix == 'tsr-fm-utique-candle' -%}
     <div class="pm-gallery__bar">
     <span class="pm-gallery__count" aria-live="polite"><span data-fmx-current>1</span> / {{ gallery_count }}</span>
     <div class="pm-gallery__arrows">
