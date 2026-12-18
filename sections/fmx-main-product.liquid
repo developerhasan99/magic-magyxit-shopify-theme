@@ -71,21 +71,10 @@
                   # Eyebrow from the gender tag, fallback custom.gender; hidden when neither says anything.
                   assign fmx_eyebrow = ''
                   assign fmx_gender = product.metafields.custom.gender.value
-                  # Labels in the shopper's language (the store has no translation key for them).
-                  case request.locale.iso_code
-                    when 'it'
-                      assign fmx_her = 'Per lei'
-                      assign fmx_him = 'Per lui'
-                    when 'es'
-                      assign fmx_her = 'Para ella'
-                      assign fmx_him = 'Para él'
-                    when 'pt-PT', 'pt-BR', 'pt'
-                      assign fmx_her = 'Para ela'
-                      assign fmx_him = 'Para ele'
-                    else
-                      assign fmx_her = 'For her'
-                      assign fmx_him = 'For him'
-                  endcase
+                  # The theme renders in English; Weglot serves /it-it/ and sets html[lang="it"] but has no Italian for these labels.
+                  # Both languages are printed; fmx-pdp.css shows the one matching html[lang].
+                  assign fmx_her = '<span class="pm-lang-en" data-wg-notranslate>For her</span><span class="pm-lang-it" data-wg-notranslate>Per lei</span>'
+                  assign fmx_him = '<span class="pm-lang-en" data-wg-notranslate>For him</span><span class="pm-lang-it" data-wg-notranslate>Per lui</span>'
                   if product.tags contains 'Unisex' or product.tags contains 'unisex'
                     assign fmx_eyebrow = 'Unisex'
                   elsif product.tags contains 'fuer-maenner' or product.tags contains 'Men' or product.tags contains 'men' or product.tags contains 'Man' or product.tags contains 'man'

@@ -259,6 +259,11 @@
   color: var(--pm-muted);
 }
 
+/* Gender label: Weglot /it-it/ pages get the Italian text, every other page the English one */
+.pm-lang-it { display: none; }
+html[lang="it"] .pm-lang-it { display: inline; }
+html[lang="it"] .pm-lang-en { display: none; }
+
 /* Rating line: own line above the eyebrow below 990, right of it from 990 */
 .premium .pm-pdp .pm-rating__score {
   display: inline-flex;
