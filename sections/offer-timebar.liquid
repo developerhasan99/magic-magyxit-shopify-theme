@@ -146,6 +146,12 @@
       display: none;
     }
   {% endif %}
+
+  /* Prepend Text (Italian): Weglot's /it-it/ pages set html[lang="it"] and get the Italian line, every other page the
+     Prepend Text (Shopify translates that one per language) */
+  #{{ section.id }} .tb-lang-it { display: none; }
+  html[lang="it"] #{{ section.id }} .tb-lang-it { display: inline; }
+  html[lang="it"] #{{ section.id }} .tb-lang-en { display: none; }
 </style>
 
 {% unless product.template_suffix == 'payday-60' or collection.template_suffix == 'bundle-save' %}
@@ -165,13 +171,18 @@
           <div class="flex flex-wrap items-center gap-x-6 gap-y-1 justify-center">
             <div class="flex flex-wrap gap-x-4 gap-y-1 items-center justify-center">
               <div style="color: {{ section.settings.primary_color }};" class="text-center font-bold text-xl">
-                {{ section.settings.prepend_text }}
+                {%- if section.settings.prepend_text_it != blank -%}
+                  <span class="tb-lang-en" data-wg-notranslate>{{ section.settings.prepend_text }}</span>
+                  <span class="tb-lang-it" data-wg-notranslate>{{ section.settings.prepend_text_it }}</span>
+                {%- else -%}
+                  {{ section.settings.prepend_text }}
+                {%- endif -%}
               </div>
               <div style="color: {{ section.settings.primary_color }};" class="text-center font-semibold text-lg tracking-wider md:order-1 underline">
                 {{ section.settings.append_text }}
               </div>
               {% if section.settings.show_flipclock %}
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2" data-tb-timer style="display: none">
                   <div style="color: {{ section.settings.primary_color }};" class="text-base font-bold leading-none md:hidden">
                     Endet in
                   </div>
@@ -230,27 +241,14 @@
 {% if section.settings.show_flipclock %}
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    function getNextMidnightTimestamp() {
-      const nextMidnight = new Date();
+    // Only a set "End Date and Time" that is still ahead on the visitor's clock shows the flip clock. No date, a bad
+    // date or a passed date leaves it hidden (display: none in the markup); at zero on an open page it hides again.
+    const root = document.getElementById({{ section.id | json }});
+    const timerBox = root && root.querySelector('[data-tb-timer]');
+    const configuredDate = {{ section.settings.countdown_date | json }};
+    const deadline = configuredDate ? Math.floor(new Date(configuredDate).getTime() / 1000) : NaN;
 
-      nextMidnight.setHours(24, 0, 0, 0); // next day 00:00:00
-
-      return Math.floor(nextMidnight.getTime() / 1000);
-    }
-
-    function getCountdownDeadline() {
-      const configuredDate = {{ section.settings.countdown_date | json }};
-
-      if (!configuredDate) {
-        return getNextMidnightTimestamp();
-      }
-
-      const configuredTimestamp = Math.floor(new Date(configuredDate).getTime() / 1000);
-
-      return Number.isNaN(configuredTimestamp) ? getNextMidnightTimestamp() : configuredTimestamp;
-    }
-
-    const deadline = getCountdownDeadline();
+    if (!timerBox || Number.isNaN(deadline) || deadline <= Date.now() / 1000 || typeof FlipDown === 'undefined') return;
 
     // Countdown headings per page language (falls back to "de")
     const countdownHeadings = {
@@ -278,11 +276,12 @@
       })
         .start()
         .ifEnded(() => {
-          console.log('Countdown ended');
+          timerBox.style.display = 'none';
         });
     }
 
     const currentLang = ((document.documentElement.lang || '').slice(0, 2)) || 'de';
+    timerBox.style.display = '';
     buildFlipdown(currentLang);
   });
 </script>
@@ -315,6 +314,12 @@
         "id": "prepend_text",
         "label": "Prepend Text",
         "default": "Exclusive Offer"
+      },
+      {
+        "type": "text",
+        "id": "prepend_text_it",
+        "label": "Prepend Text (Italian)",
+        "info": "Shown instead of Prepend Text on Italian (/it-it/) pages. Leave empty to show Prepend Text there too."
       },
       {
         "type": "checkbox",

@@ -62,13 +62,13 @@
         "payment_icon_8kztx8",
         "payment_icon_zpwMR9"
       ],
-      "disabled": true,
       "name": "Offer Timebar",
       "settings": {
         "primary_color": "#000000",
         "secondary_color": "#f0f0f0",
         "top_banner_text": "",
-        "prepend_text": "PAYDAY",
+        "prepend_text": "Christmas delivery is no longer guaranteed",
+        "prepend_text_it": "Consegna entro Natale non più garantita",
         "show_flipclock": true,
         "countdown_date": "",
         "append_text": "30% OFF ENTIRE CART",
