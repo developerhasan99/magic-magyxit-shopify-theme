@@ -1,6 +1,9 @@
 {%- comment -%}
-  Editorial product gallery: every image of the product, in admin order, then the images of one "marketing_images"
-  metaobject entry (section setting marketing_entry: its ID, the last number in its admin URL, or its handle).
+  Editorial product gallery, the same in every market and language. Order:
+  1. the product's first image;
+  2. the scent notes image: any image with "notes" in its file name or alt text;
+  3. the product's other images, in admin order, then the images of one "marketing_images" metaobject entry
+     (section setting marketing_entry: its ID, the last number in its admin URL, or its handle).
   One large image with a counter and arrows under it; thumbnails in a column right of it below 990px, in a row
   from 990px. Swiper is loaded by layout/theme.liquid.
   Usage: {% render 'fmx-media-gallery', product: product, section: section %}
@@ -23,32 +26,94 @@
     assign gallery_count = gallery_count | plus: 1
   endfor
 -%}
+{%- liquid
+  assign gallery_slides = ''
+  assign gallery_thumbs = ''
+  assign gallery_has_main = false
+  if product.images.size > 0
+    assign gallery_has_main = true
+  endif
+  assign gallery_slots = 'main,notes,rest' | split: ','
+-%}
+{%- for slot in gallery_slots -%}
+  {%- for image in product.images -%}
+    {%- liquid
+      assign image_key = image | image_url: width: 200 | split: '?' | first | split: '/' | last | append: ' ' | append: image.alt | downcase
+      assign image_slot = 'rest'
+      if forloop.first
+        assign image_slot = 'main'
+      elsif image_key contains 'notes'
+        assign image_slot = 'notes'
+      endif
+      if image_slot != slot
+        continue
+      endif
+    -%}
+    {%- capture slide -%}
+      <img
+        src="{{ image | image_url: width: 1500 }}"
+        srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
+        sizes="(min-width: 990px) 50vw, 100vw"
+        alt="{{ image.alt | default: product.title | escape }}"
+        height="{{ image.height }}"
+        width="{{ image.width }}"
+        {% if slot == 'main' %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+        class="productSwiperImage swiper-slide">
+    {%- endcapture -%}
+    {%- capture thumb -%}
+      <img
+        src="{{ image | image_url: width: 200, height: 200 }}"
+        alt=""
+        height="150"
+        width="150"
+        loading="lazy"
+        class="productThumbnail swiper-slide">
+    {%- endcapture -%}
+    {%- assign gallery_slides = gallery_slides | append: slide -%}
+    {%- assign gallery_thumbs = gallery_thumbs | append: thumb -%}
+  {%- endfor -%}
+  {%- for image in marketing_images -%}
+    {%- liquid
+      assign image_key = image | image_url: width: 200 | split: '?' | first | split: '/' | last | append: ' ' | append: image.alt | downcase
+      assign image_slot = 'rest'
+      if gallery_has_main == false and forloop.first
+        assign image_slot = 'main'
+      elsif image_key contains 'notes'
+        assign image_slot = 'notes'
+      endif
+      if image_slot != slot
+        continue
+      endif
+    -%}
+    {%- capture slide -%}
+      <img
+        src="{{ image | image_url: width: 1500 }}"
+        srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
+        sizes="(min-width: 990px) 50vw, 100vw"
+        alt="{{ image.alt | escape }}"
+        height="{{ image.height }}"
+        width="{{ image.width }}"
+        {% if slot == 'main' %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+        class="productSwiperImage swiper-slide marketing_image">
+    {%- endcapture -%}
+    {%- capture thumb -%}
+      <img
+        src="{{ image | image_url: width: 200, height: 200 }}"
+        alt=""
+        height="150"
+        width="150"
+        loading="lazy"
+        class="productThumbnail swiper-slide">
+    {%- endcapture -%}
+    {%- assign gallery_slides = gallery_slides | append: slide -%}
+    {%- assign gallery_thumbs = gallery_thumbs | append: thumb -%}
+  {%- endfor -%}
+{%- endfor -%}
 <div id="pm-gallery-{{ gid }}" class="pm-gallery">
   <div class="pm-gallery__row">
     <div id="productSwiper-{{ gid }}" class="swiper">
       <div class="swiper-wrapper">
-        {%- for image in product.images -%}
-          <img
-            src="{{ image | image_url: width: 1500 }}"
-            srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
-            sizes="(min-width: 990px) 50vw, 100vw"
-            alt="{{ image.alt | default: product.title | escape }}"
-            height="{{ image.height }}"
-            width="{{ image.width }}"
-            {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
-            class="productSwiperImage swiper-slide">
-        {%- endfor -%}
-        {%- for image in marketing_images -%}
-          <img
-            src="{{ image | image_url: width: 1500 }}"
-            srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w"
-            sizes="(min-width: 990px) 50vw, 100vw"
-            alt="{{ image.alt | escape }}"
-            height="{{ image.height }}"
-            width="{{ image.width }}"
-            loading="lazy"
-            class="productSwiperImage swiper-slide marketing_image">
-        {%- endfor -%}
+        {{ gallery_slides }}
       </div>
     </div>
   </div>
@@ -67,24 +132,7 @@
   <div class="pm-gallery__side">
     <div id="productThumbnails-{{ gid }}" class="swiper pm-gallery__thumbs">
       <div class="swiper-wrapper">
-        {%- for image in product.images -%}
-          <img
-            src="{{ image | image_url: width: 200, height: 200 }}"
-            alt=""
-            height="150"
-            width="150"
-            loading="lazy"
-            class="productThumbnail swiper-slide">
-        {%- endfor -%}
-        {%- for image in marketing_images -%}
-          <img
-            src="{{ image | image_url: width: 200, height: 200 }}"
-            alt=""
-            height="150"
-            width="150"
-            loading="lazy"
-            class="productThumbnail swiper-slide">
-        {%- endfor -%}
+        {{ gallery_thumbs }}
       </div>
     </div>
   </div>
