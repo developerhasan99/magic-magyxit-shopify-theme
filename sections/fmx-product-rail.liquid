@@ -1,15 +1,33 @@
 {%- comment -%}
   Product carousel: products of one collection without the product on screen and sold-out ones. Cards are the store's
   own snippets/product-card.liquid.
+  With "same_template" on, it shows only products assigned to the template on screen (template.suffix, so the theme
+  editor preview matches too), taken from the collection setting or, when that is empty, from all products.
 {%- endcomment -%}
 {%- liquid
   assign rail_limit = section.settings.products_count | default: 10
   assign rail_collection = section.settings.collection
   assign rail_shown = 0
+  assign rail_template = template.suffix | default: ''
 -%}
 
 {%- capture rail_slides -%}
-  {%- if rail_collection != blank -%}
+  {%- if section.settings.same_template -%}
+    {%- if rail_collection == blank -%}{%- assign rail_collection = collections.all -%}{%- endif -%}
+    {%- paginate rail_collection.products by 250 -%}
+      {%- for rail_product in rail_collection.products -%}
+        {%- if rail_shown >= rail_limit -%}{%- break -%}{%- endif -%}
+        {%- assign rail_product_template = rail_product.template_suffix | default: '' -%}
+        {%- if rail_product_template != rail_template -%}{%- continue -%}{%- endif -%}
+        {%- if product != blank and rail_product.id == product.id -%}{%- continue -%}{%- endif -%}
+        {%- unless rail_product.available -%}{%- continue -%}{%- endunless -%}
+        {%- assign rail_shown = rail_shown | plus: 1 -%}
+        <div class="swiper-slide fmx-rail__slide">
+          {%- render 'product-card', product: rail_product -%}
+        </div>
+      {%- endfor -%}
+    {%- endpaginate -%}
+  {%- elsif rail_collection != blank -%}
     {%- for rail_product in rail_collection.products limit: 50 -%}
       {%- if rail_shown >= rail_limit -%}{%- break -%}{%- endif -%}
       {%- if product != blank and rail_product.id == product.id -%}{%- continue -%}{%- endif -%}
@@ -129,6 +147,13 @@
       "type": "collection",
       "id": "collection",
       "label": "Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "same_template",
+      "label": "Only products using this template",
+      "info": "Shows only the products assigned to this product template. They are taken from the collection above, or from all products when it is empty.",
+      "default": false
     },
     {
       "type": "range",

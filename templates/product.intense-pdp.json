@@ -35,29 +35,6 @@
             "benefit_3": "Free from phthalates and parabens"
           }
         },
-        "subscribfy_block_product_page_vip_widget_yWfexG": {
-          "type": "shopify://apps/subscribfy/blocks/block-product-page-Vip-widget/92b2aa79-0e8b-44a2-8415-48904e56b61e",
-          "settings": {
-            "join_title": "10% off with Tryscent+",
-            "join_you_save_label": "Buy more, save more • Monthly store credit • Early access to drops",
-            "join_body_text": "<p>Buy more, save more • Monthly store credit • Early access to drops</p>",
-            "non-member_title": "Shop at regular price",
-            "active_member_title": "10% off with Tryscent+",
-            "active_member_you_save_label": "You save",
-            "active_member_body_text": "<p>Buy more, save more • Monthly store credit • Early access to drops</p>",
-            "custom_form_id": "product-form-[section.id]",
-            "color_member_price": "#000000",
-            "default_join": false,
-            "widget_template": "3",
-            "template3_control_style": "checkbox",
-            "member_badge_image": "shopify://shop_images/MAGYX_VIP_Membership.webp",
-            "always_show_widget": true,
-            "hide_discount_badge": true,
-            "hide_price": true,
-            "cart_item_title": "",
-            "cart_item_text": ""
-          }
-        },
         "quantity_breaker_fm": {
           "type": "quantity_breaker",
           "settings": {
@@ -73,15 +50,15 @@
         "title",
         "inspired_by_CYaPpm",
         "fmx_selling_points",
-        "subscribfy_block_product_page_vip_widget_yWfexG",
         "quantity_breaker_fm"
       ],
       "custom_css": [],
       "settings": {
+        "marketing_entry": "",
         "fmx_font_body": "figtree_n4",
         "fmx_font_heading": "figtree_n8",
         "color_scheme": "scheme-1",
-        "hide_media": false,
+        "hide_media": true,
         "padding_top": 36,
         "padding_bottom": 8
       }
@@ -90,7 +67,8 @@
       "type": "fmx-product-rail",
       "settings": {
         "heading": "Discover our new scents",
-        "collection": "new-scents",
+        "collection": "",
+        "same_template": true,
         "products_count": 10,
         "color_scheme": "scheme-1",
         "padding_top": 8,
@@ -138,15 +116,22 @@
         "collapsible_row_6": {
           "type": "collapsible_row",
           "settings": {
-            "heading": "Can I return it if I don't like the scent?",
-            "row_content": "<p>Yes. We offer a 60-day money-back guarantee. If you are not completely satisfied, return the product within 60 days and get your money back.</p>"
+            "heading": "What if I don't like the scent?",
+            "row_content": "<p>Our 60-Day Fragrance Satisfaction Guarantee has you covered. Contact our customer service within 60 days of delivery and choose between store credit or a fragrance exchange. The conditions are in our <a href=\"/policies/refund-policy\">refund policy</a>. Your statutory right of withdrawal is not affected.</p>"
           }
         },
         "collapsible_row_7": {
           "type": "collapsible_row",
           "settings": {
-            "heading": "How long is the delivery time?",
-            "row_content": "<p>Your order is delivered within 2–4 business days.</p>"
+            "heading": "How long does delivery take?",
+            "row_content": "<p>We process your order within 1–2 business days. It is then delivered within 2–7 business days, and you receive a tracking link by email as soon as it ships.</p>"
+          }
+        },
+        "collapsible_row_8": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Legal Notice",
+            "row_content": "<p>Fragrance compositions are not inherently protected by intellectual property rights and may therefore be freely reproduced and used as a source of inspiration. </p><p>This explains why many branded perfumes are very similar and sometimes difficult to distinguish from one another. </p><p>Similarly, Magyx perfumes may be inspired by other fragrances and described as belonging to the same olfactory category as other perfumes. Please note that all third-party fragrance names mentioned on our website belong exclusively to their respective owners and are provided for informational purposes only. </p><p>They should under no circumstances be confused with products sold under those names. Magyx Parfums is not affiliated with, endorsed by, or recommended by any of the third-party brands mentioned.</p>"
           }
         }
       },
@@ -157,7 +142,8 @@
         "collapsible_row_4",
         "collapsible_row_5",
         "collapsible_row_6",
-        "collapsible_row_7"
+        "collapsible_row_7",
+        "collapsible_row_8"
       ],
       "settings": {
         "caption": "",
@@ -225,8 +211,8 @@
         "stack_RUmWyb": {
           "type": "stack",
           "settings": {
-            "stack_heading": "Ships within 24 hours",
-            "stack_subheading": "No waiting in store",
+            "stack_heading": "Processed in 1–2 business days",
+            "stack_subheading": "No waiting in the store",
             "dupes_mark": "no"
           }
         },
@@ -241,8 +227,8 @@
         "stack_P8fdyi": {
           "type": "stack",
           "settings": {
-            "stack_heading": "60-day money-back guarantee",
-            "stack_subheading": "Love it or get your money back, no questions asked",
+            "stack_heading": "60-day satisfaction guarantee",
+            "stack_subheading": "Not your scent? Get store credit or an exchange",
             "dupes_mark": "no"
           }
         }
