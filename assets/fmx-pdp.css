@@ -528,7 +528,7 @@ html[lang="it"] .pm-lang-en { display: none; }
   min-width: 0;
   min-height: 51px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 14px 12px 8px;
   border: 1px solid var(--pm-line);
   border-radius: var(--pm-radius-sm);
   background: var(--pm-white);

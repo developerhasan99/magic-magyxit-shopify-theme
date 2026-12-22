@@ -1,0 +1,438 @@
+{% comment %}
+  Buy box with size cards (block "Quantity breaker", style "Size cards", sections/fmx-main-product.liquid), ported from
+  the FM redesign reference. Copy is English, the store's source language (Weglot translates it).
+  - Size cards with price per ml, "Most popular" on 50 ml and "Best value" on 100 ml.
+  - Concentration cards (20% <-> 30% Intense) when the product metafield custom.concentration_pair points at its twin
+    product (set it on both products) and the 30% product is tagged "Intense".
+  - Subtotal line and add to cart, then the payment icons and shipping badges.
+  Optional params:
+  - default_size: size preselected, matched against the variant title, e.g. '50' (default: 100 ml)
+  - size_order: ml values left to right, e.g. '100,50,30' (default: admin variant order); sizes not listed follow
+  - hide_sizes: ml values never shown or preselected, e.g. '30' (default: none)
+{% endcomment %}
+{% liquid
+  assign product_form_id = 'product-form-' | append: section.id
+
+  assign selected_variant = product.selected_or_first_available_variant
+
+  assign fmx_vs_default = default_size | default: '' | strip
+  if fmx_vs_default != blank
+    for variant in product.variants
+      assign variant_title_down = variant.title | downcase
+      if variant_title_down contains fmx_vs_default and variant.available
+        assign selected_variant = variant
+        break
+      endif
+    endfor
+  else
+    for variant in product.variants
+      assign variant_title_down = variant.title | downcase
+      if variant_title_down contains '100' and variant.available == product.available
+        assign selected_variant = variant
+        break
+      endif
+    endfor
+  endif
+
+  # Hidden sizes: never preselected (also covers ?variant= links), never rendered below.
+  assign fmx_vs_hide = hide_sizes | default: '' | remove: ' ' | split: ','
+  if fmx_vs_hide.size > 0
+    assign fmx_vs_sel_key = '0'
+    if selected_variant.title contains '100'
+      assign fmx_vs_sel_key = '100'
+    elsif selected_variant.title contains '50'
+      assign fmx_vs_sel_key = '50'
+    elsif selected_variant.title contains '30'
+      assign fmx_vs_sel_key = '30'
+    endif
+    if fmx_vs_hide contains fmx_vs_sel_key
+      for variant in product.variants
+        assign fmx_vs_v_key = '0'
+        if variant.title contains '100'
+          assign fmx_vs_v_key = '100'
+        elsif variant.title contains '50'
+          assign fmx_vs_v_key = '50'
+        elsif variant.title contains '30'
+          assign fmx_vs_v_key = '30'
+        endif
+        unless fmx_vs_hide contains fmx_vs_v_key
+          assign selected_variant = variant
+          if variant.available
+            break
+          endif
+        endunless
+      endfor
+    endif
+  endif
+
+  # One pass per listed size, then a 'rest' pass for anything not listed (all sizes when size_order is blank).
+  assign fmx_vs_order_str = size_order | default: '' | remove: ' '
+  assign fmx_vs_order = fmx_vs_order_str | split: ','
+  assign fmx_vs_passes = 'rest' | split: ','
+  if fmx_vs_order_str != blank
+    assign fmx_vs_passes = fmx_vs_order_str | append: ',rest' | split: ','
+  endif
+%}
+
+{% if product.options.size > 1 and product.available %}
+  {% comment %}
+    Multi-option products: one row per option, same pm-size cards. A click picks one value; the script resolves it to
+    an in-stock version. A value with no version in stock is greyed out (aria-disabled) and can't be picked.
+  {% endcomment %}
+  {%- assign sold_out_label = 'products.product.sold_out' | t -%}
+  <div id="variant-selector">
+    {% for option in product.options_with_values %}
+      {% liquid
+        assign option_index = forloop.index0
+        assign option_name_down = option.name | downcase
+        assign option_kind = 'other'
+        assign option_heading = 'Choose ' | append: option_name_down
+        assign option_passes = 'rest' | split: ','
+        if option_name_down contains 'size' or option_name_down contains 'größe' or option_name_down contains 'volum'
+          assign option_kind = 'size'
+          assign option_heading = 'Choose size'
+          assign option_passes = fmx_vs_passes
+        endif
+        assign option_label_id = 'fmx-size-label-' | append: section.id | append: '-' | append: option_index
+      %}
+      <div class="pm-size-head">
+        <h2 class="pm-eyebrow pm-size-head__label" id="{{ option_label_id }}">{{ option_heading }}</h2>
+        {% if option_kind == 'size' %}
+          <span class="pm-size-head__hint">100 ml – chosen by 8 out of 10 customers</span>
+        {% endif %}
+      </div>
+
+      <div class="pm-sizes" role="group" aria-labelledby="{{ option_label_id }}">
+        {% for option_pass in option_passes %}
+        {% for value in option.values %}
+          {% liquid
+            assign value_ml_key = '0'
+            if value contains '100'
+              assign value_ml_key = '100'
+            elsif value contains '50'
+              assign value_ml_key = '50'
+            elsif value contains '30'
+              assign value_ml_key = '30'
+            endif
+            assign value_show = false
+            if option_pass == 'rest'
+              unless option_kind == 'size' and fmx_vs_order contains value_ml_key
+                assign value_show = true
+              endunless
+            elsif option_pass == value_ml_key
+              assign value_show = true
+            endif
+            if option_kind == 'size' and fmx_vs_hide contains value_ml_key
+              assign value_show = false
+            endif
+
+            assign value_available = false
+            for variant in product.variants
+              if variant.options[option_index] == value and variant.available
+                assign value_available = true
+                break
+              endif
+            endfor
+            assign value_selected = false
+            if selected_variant.options[option_index] == value
+              assign value_selected = true
+            endif
+          %}
+          {%- if value_show -%}
+          <button
+            type="button"
+            class="option-button pm-size{% if value_selected %} is-selected{% endif %}"
+            aria-pressed="{{ value_selected }}"
+            data-option-index="{{ option_index }}"
+            data-value="{{ value | escape }}"
+            {% unless value_available %}aria-disabled="true" title="{{ sold_out_label | escape }}"{% endunless %}>
+            <span class="pm-size__title">{{ value }}</span>
+            {% if option_kind == 'size' and value_ml_key == '50' %}
+              <span class="pm-size__flag pm-size__flag--popular">Most popular</span>
+            {% endif %}
+            {% if option_kind == 'size' and value_ml_key == '100' %}
+              <span class="pm-size__flag pm-size__flag--value">Best value</span>
+            {% endif %}
+          </button>
+          {%- endif -%}
+        {% endfor %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+{% elsif product.variants.size > 1 and product.available %}
+  <div class="pm-size-head">
+    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-size-label-{{ section.id }}">Choose size</h2>
+    <span class="pm-size-head__hint">100 ml – chosen by 8 out of 10 customers</span>
+  </div>
+
+  <div class="pm-sizes" id="variant-selector" role="group" aria-labelledby="fmx-size-label-{{ section.id }}">
+    {% for fmx_vs_pass in fmx_vs_passes %}
+    {% for variant in product.variants %}
+      {% liquid
+        assign variant_ml = 0
+        if variant.title contains '100'
+          assign variant_ml = 100
+        elsif variant.title contains '50'
+          assign variant_ml = 50
+        elsif variant.title contains '30'
+          assign variant_ml = 30
+        endif
+
+        if variant_ml > 0
+          assign price_per_ml = variant.price | times: 1.0 | divided_by: variant_ml
+        endif
+
+        assign fmx_vs_ml_key = variant_ml | append: ''
+        assign fmx_vs_show = false
+        if fmx_vs_pass == 'rest'
+          unless fmx_vs_order contains fmx_vs_ml_key
+            assign fmx_vs_show = true
+          endunless
+        elsif fmx_vs_pass == fmx_vs_ml_key
+          assign fmx_vs_show = true
+        endif
+        if fmx_vs_hide contains fmx_vs_ml_key
+          assign fmx_vs_show = false
+        endif
+      %}
+      {%- if fmx_vs_show -%}
+      <button
+        type="button"
+        class="variant-button pm-size{% if variant.id == selected_variant.id %} is-selected{% endif %}"
+        aria-pressed="{% if variant.id == selected_variant.id %}true{% else %}false{% endif %}"
+        data-variant-id="{{ variant.id }}"
+        data-variant-ml="{{ variant_ml }}"
+        data-variant-title="{{ variant.title | escape }}"
+        {% unless variant.available %}aria-disabled="true" title="{{ 'products.product.sold_out' | t | escape }}"{% endunless %}>
+        <span class="pm-size__title">{{ variant.title }}</span>
+        {% if variant_ml == 50 %}
+          <span class="pm-size__flag pm-size__flag--popular">Most popular</span>
+        {% endif %}
+        {% if variant_ml == 100 %}
+          <span class="pm-size__flag pm-size__flag--value">Best value</span>
+        {% endif %}
+        {% if variant_ml > 0 %}
+          <span class="pm-size__meta price-per-ml">{{ price_per_ml | money }} / ml</span>
+        {% endif %}
+      </button>
+      {%- endif -%}
+    {% endfor %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% comment %}
+  Concentration cards (20% <-> 30% Intense): not a variant. custom.concentration_pair points at the twin product
+  (set on both sides); the twin card links there and keeps the chosen size (#cp-<ml>). The href stays server-rendered
+  so the language prefix survives; the click only adds the hash.
+{% endcomment %}
+{%- assign cp_pair = product.metafields.custom.concentration_pair.value -%}
+{%- if cp_pair != blank and cp_pair.available and product.available -%}
+  {%- assign cp_self_intense = false -%}
+  {%- if product.tags contains 'Intense' -%}{%- assign cp_self_intense = true -%}{%- endif -%}
+  <div class="pm-size-head">
+    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-conc-label-{{ section.id }}">Choose concentration</h2>
+  </div>
+  <div class="pm-sizes" id="concentration-swatch" role="group" aria-labelledby="fmx-conc-label-{{ section.id }}">
+    {%- for cp_side in (1..2) -%}
+      {%- liquid
+        assign cp_is_current = false
+        assign cp_is_intense = false
+        assign cp_product = cp_pair
+        if cp_side == 2
+          assign cp_is_intense = true
+        endif
+        if cp_is_intense == cp_self_intense
+          assign cp_product = product
+          assign cp_is_current = true
+        endif
+      -%}
+      {%- capture cp_inner -%}
+        {%- if cp_product.featured_image -%}
+          {{ cp_product.featured_image | image_url: width: 120 | image_tag: width: 44, height: 44, loading: 'lazy', alt: '', style: 'width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none;' }}
+        {%- endif -%}
+        <span class="pm-size__title">{% if cp_is_intense %}30% Intense{% else %}20%{% endif %}</span>
+      {%- endcapture -%}
+      {%- if cp_is_current -%}
+        <div class="pm-size is-selected" aria-current="true" style="flex-direction:row;gap:8px;">{{ cp_inner }}</div>
+      {%- else -%}
+        <a href="{{ cp_product.url }}" class="pm-size" style="flex-direction:row;gap:8px;text-decoration:none;color:inherit;"
+          onclick="var s=document.querySelector('#variant-selector .is-selected'),ml=s?(s.dataset.variantMl||s.dataset.value||'').replace(/\D/g,''):'';if(ml){event.preventDefault();location.href=this.href.split('#')[0]+'#cp-'+ml;}">{{ cp_inner }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  {%- comment -%} Arriving from the twin's card (#cp-100): pick that size. Only these links carry #cp-, so ad links keep the default size. {%- endcomment -%}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var m = location.hash.match(/^#cp-(\d+)$/);
+      if (!m) return;
+      var b = document.querySelector('#variant-selector .variant-button[data-variant-ml="' + m[1] + '"]');
+      if (b && !b.classList.contains('is-selected')) b.click();
+      history.replaceState(null, '', location.pathname + location.search);
+    });
+  </script>
+{%- endif -%}
+
+{% unless product.available %}
+  {% comment %} Sold out: notice and an in-stock alternative instead of add to cart (snippets/sold-out-alternative.liquid) {% endcomment %}
+  {% render 'sold-out-alternative', product: product %}
+{% else %}
+  <product-form
+    class="product-form fmx-product-form"
+    data-hide-errors="{{ gift_card_recipient_feature_active }}"
+    data-section-id="{{ section.id }}">
+    {%- form 'product',
+      product,
+      id: product_form_id,
+      class: 'form',
+      novalidate: 'novalidate',
+      data-type: 'add-to-cart-form'
+    -%}
+      <input
+        type="hidden"
+        name="id"
+        id="product-variant-id"
+        value="{{ selected_variant.id }}"
+        class="product-variant-id">
+      <div class="pm-subtotal">
+        <span>Price</span>
+        <span class="fmx-subtotal__price" id="product-price" role="status">
+          {%- if selected_variant.compare_at_price > selected_variant.price -%}
+            <span class="compare-price pm-subtotal__compare">{{ selected_variant.compare_at_price | money }}</span>
+          {%- endif -%}
+          <span class="current-price pm-subtotal__value">{{ selected_variant.price | money }}</span>
+        </span>
+      </div>
+      <button
+        type="submit"
+        name="add"
+        value="1"
+        class="atc-button cta_product_from_submit_btn button button--full-width button--primary pm-btn pm-btn--primary pm-atc"
+        aria-label="{{ 'products.product.add_to_cart' | t }}"
+        {%- unless selected_variant.available %}
+        disabled="disabled"
+        data-sold-out{% endunless %}>
+        <span class="fmx-atc__label">
+          {% if selected_variant.available %}
+            {{ 'products.product.add_to_cart' | t }}
+          {% else %}
+            {{ 'products.product.sold_out' | t }}
+          {% endif %}
+        </span>
+        {%- render 'loading-spinner' -%}
+      </button>
+      <div class="product-form__error-message-wrapper fmx-atc__error" role="alert" hidden>
+        <span class="svg-wrapper">
+          {%- render 'icon-error' -%}
+        </span>
+        <span class="product-form__error-message"></span>
+      </div>
+    {%- endform -%}
+  </product-form>
+{% endunless %}
+
+{% render 'fmx-payment-icons' %}
+{% render 'fmx-shipping-badges', product: product %}
+
+<script>
+  (function () {
+    var variantsData = {
+      {%- for variant in product.variants -%}
+        "{{ variant.id }}": {
+          options: {{ variant.options | json }},
+          originalPrice: {{ variant.price | money | json }},
+          compareAtPrice: {{ variant.compare_at_price | money | json }},
+          hasComparePrice: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %},
+          available: {{ variant.available }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    };
+
+    var selectedVariantId = "{{ selected_variant.id }}";
+    var variantButtons = document.querySelectorAll('#variant-selector .variant-button');
+    var optionButtons = document.querySelectorAll('#variant-selector .option-button');
+    var variantIdInput = document.getElementById('product-variant-id');
+    var priceContainer = document.getElementById('product-price');
+    // Sold-out products render no size cards or price (see the sold-out notice above)
+    if (!priceContainer) return;
+    var currentPriceSpan = priceContainer.querySelector('.current-price');
+
+    function updateVariant(variantId) {
+      var variantData = variantsData[variantId];
+      if (!variantData) return;
+      selectedVariantId = variantId;
+      if (variantIdInput) variantIdInput.value = variantId;
+
+      // A sold-out size can't be added; the label and lock follow the selected size
+      var atcButton = document.querySelector('.fmx-product-form .atc-button');
+      if (atcButton) {
+        atcButton.disabled = !variantData.available;
+        atcButton.toggleAttribute('data-sold-out', !variantData.available);
+        var label = atcButton.querySelector('.fmx-atc__label');
+        if (label && window.variantStrings) {
+          label.textContent = variantData.available ? window.variantStrings.addToCart : window.variantStrings.soldOut;
+        }
+      }
+
+      variantButtons.forEach(function (button) {
+        var selected = button.dataset.variantId === variantId;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
+      optionButtons.forEach(function (button) {
+        var chosen = (variantData.options || [])[Number(button.dataset.optionIndex)] === button.dataset.value;
+        button.classList.toggle('is-selected', chosen);
+        button.setAttribute('aria-pressed', chosen ? 'true' : 'false');
+      });
+
+      var compareSpan = priceContainer.querySelector('.compare-price');
+      if (variantData.hasComparePrice) {
+        if (!compareSpan) {
+          compareSpan = document.createElement('span');
+          compareSpan.className = 'compare-price pm-subtotal__compare';
+          priceContainer.insertBefore(compareSpan, currentPriceSpan);
+        }
+        compareSpan.innerHTML = variantData.compareAtPrice;
+        compareSpan.style.display = '';
+      } else if (compareSpan) {
+        compareSpan.style.display = 'none';
+      }
+
+      currentPriceSpan.innerHTML = variantData.originalPrice;
+
+      // Other prices on the page (e.g. the floating add to cart bar) follow the selected size
+      document.querySelectorAll('.current-price').forEach(function (element) {
+        if (element !== currentPriceSpan && element.textContent.trim() !== '') {
+          element.innerHTML = variantData.originalPrice;
+        }
+      });
+    }
+
+    variantButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (this.getAttribute('aria-disabled') === 'true') return;
+        updateVariant(this.dataset.variantId);
+      });
+    });
+
+    // Option click: the in-stock version with this value and the other options as they are now; when that one is
+    // sold out, the first in-stock version with this value (the other options follow). Sold-out values do nothing.
+    optionButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var index = Number(this.dataset.optionIndex);
+        var value = this.dataset.value;
+        var wanted = ((variantsData[selectedVariantId] || {}).options || []).slice();
+        wanted[index] = value;
+        var ids = Object.keys(variantsData);
+        var match = ids.find(function (id) {
+          return variantsData[id].available && variantsData[id].options.every(function (o, i) { return o === wanted[i]; });
+        }) || ids.find(function (id) {
+          return variantsData[id].available && variantsData[id].options[index] === value;
+        });
+        if (match) updateVariant(match);
+      });
+    });
+  })();
+</script>

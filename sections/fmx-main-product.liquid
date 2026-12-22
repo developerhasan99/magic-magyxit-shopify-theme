@@ -189,6 +189,17 @@
               {%- when 'custom_liquid' -%}
                 {{ block.settings.custom_liquid }}
               {%- when 'quantity_breaker' -%}
+                {%- if block.settings.size_cards -%}
+                <div class="atc-bundle-builder" {{ block.shopify_attributes }}>
+                  {% render 'fmx-variant-selector',
+                    product: product,
+                    section: section,
+                    size_order: block.settings.size_order,
+                    default_size: block.settings.default_size,
+                    hide_sizes: block.settings.hide_sizes
+                  %}
+                </div>
+                {%- else -%}
                 <div class="fmx-quantity-breaker" {{ block.shopify_attributes }}>
                   {% render 'fmx-quantity-breaker',
                     product: product,
@@ -203,6 +214,7 @@
                     discount_min_qty: block.settings.discount_min_qty
                   %}
                 </div>
+                {%- endif -%}
               {%- when 'description' -%}
                 {%- if product.description != blank -%}
                   <div class="fmx-description pm-accordion" {{ block.shopify_attributes }}>
@@ -507,6 +519,13 @@
           "default": true
         },
         {
+          "type": "checkbox",
+          "id": "size_cards",
+          "label": "Size cards buy box",
+          "info": "Perfume layout: size cards with price per ml and badges, the 20% / 30% Intense choice (product metafield custom.concentration_pair) and a price line. Replaces the quantity selector; uses only the size settings below.",
+          "default": false
+        },
+        {
           "type": "header",
           "content": "Discount"
         },
@@ -571,6 +590,12 @@
           "id": "default_size",
           "label": "Preselected size (ml)",
           "default": "200"
+        },
+        {
+          "type": "text",
+          "id": "hide_sizes",
+          "label": "Hidden sizes (ml)",
+          "info": "Size cards buy box only. Sizes never shown, for example 30."
         }
       ]
     },
