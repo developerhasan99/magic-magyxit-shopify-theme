@@ -25,17 +25,17 @@
       <span class="fmx-shipping-badges__media">
         <span class="fmx-shipping-badges__icon" aria-hidden="true">{{ 'fmx-icon-truck.svg' | inline_asset_content }}</span>
       </span>
-      <span class="fmx-shipping-badges__text">Delivered to {{ localization.country.name }} in 2–7 business days</span>
+      <span class="fmx-shipping-badges__text">{{ 'fmx_pdp.delivered_to' | t: country: localization.country.name }}</span>
     </div>
     <div class="fmx-shipping-badges__item">
       <span class="fmx-shipping-badges__media">{% render 'fmx-icon', icon: 'check-circle', size: 26 %}</span>
-      <span class="fmx-shipping-badges__text">Fully trackable shipping</span>
+      <span class="fmx-shipping-badges__text">{{ 'fmx_pdp.trackable' | t }}</span>
     </div>
     <div class="fmx-shipping-badges__item">
       <span class="fmx-shipping-badges__media">
         <img class="fmx-shipping-badges__logo" src="{{ 'fmx-guarantee-badge-accent.png' | asset_url }}" alt="" width="28" height="28" loading="lazy">
       </span>
-      <span class="fmx-shipping-badges__text">60-day satisfaction guarantee</span>
+      <span class="fmx-shipping-badges__text">{{ 'fmx_pdp.guarantee' | t }}</span>
     </div>
   </div>
 {%- endif -%}

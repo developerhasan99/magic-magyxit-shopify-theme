@@ -555,5 +555,25 @@
     "tsr_offer_price_prefix": "Solo",
     "tsr_offer_price_suffix": "a flacone",
     "tsr_offer_black_friday": "Offerta natalizia: 40% di sconto su tutto!"
+  },
+  "fmx_buybox": {
+    "choose_size": "Scegli la misura",
+    "size_hint": "100 ml – scelto da 8 clienti su 10",
+    "most_popular": "Più popolare",
+    "best_value": "Miglior prezzo",
+    "choose_concentration": "Scegli la concentrazione",
+    "choose_option": "Scegli {{ option }}",
+    "price": "Prezzo"
+  },
+  "fmx_pdp": {
+    "for_him": "Per lui",
+    "for_her": "Per lei",
+    "excellent": "Eccellente {{ rating }}",
+    "sale": "Saldi",
+    "bestseller": "Bestseller",
+    "inspired_by": "Ispirato a",
+    "delivered_to": "Consegna in {{ country }} in 2–7 giorni lavorativi",
+    "trackable": "Spedizione completamente tracciabile",
+    "guarantee": "Garanzia di soddisfazione di 60 giorni"
   }
 }

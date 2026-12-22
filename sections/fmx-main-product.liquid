@@ -72,9 +72,9 @@
                   assign fmx_eyebrow = ''
                   assign fmx_gender = product.metafields.custom.gender.value
                   # The theme renders in English; Weglot serves /it-it/ and sets html[lang="it"] but has no Italian for these labels.
-                  # Both languages are printed; fmx-pdp.css shows the one matching html[lang].
-                  assign fmx_her = '<span class="pm-lang-en" data-wg-notranslate>For her</span><span class="pm-lang-it" data-wg-notranslate>Per lei</span>'
-                  assign fmx_him = '<span class="pm-lang-en" data-wg-notranslate>For him</span><span class="pm-lang-it" data-wg-notranslate>Per lui</span>'
+                  # Both are printed; fmx-pdp.css shows the span matching html[lang]. Spain and Portugal get fmx_pdp.* from their locale files.
+                  assign fmx_her = 'fmx_pdp.for_her' | t | prepend: '<span class="pm-lang-en" data-wg-notranslate>' | append: '</span><span class="pm-lang-it" data-wg-notranslate>Per lei</span>'
+                  assign fmx_him = 'fmx_pdp.for_him' | t | prepend: '<span class="pm-lang-en" data-wg-notranslate>' | append: '</span><span class="pm-lang-it" data-wg-notranslate>Per lui</span>'
                   if product.tags contains 'Unisex' or product.tags contains 'unisex'
                     assign fmx_eyebrow = 'Unisex'
                   elsif product.tags contains 'fuer-maenner' or product.tags contains 'Men' or product.tags contains 'men' or product.tags contains 'Man' or product.tags contains 'man'
@@ -98,7 +98,7 @@
                   <span class="pm-rating__score">
                     {%- render 'fmx-stars', rating: block.settings.rating, size: 14 -%}
                     {%- if block.settings.rating != blank -%}
-                      <span class="pm-rating__label">Excellent {{ block.settings.rating }}</span>
+                      <span class="pm-rating__label">{{ 'fmx_pdp.excellent' | t: rating: block.settings.rating }}</span>
                       <span class="pm-rating__sep" aria-hidden="true">|</span>
                     {%- endif -%}
                     <a class="pm-rating__link" href="#reviews">{{ block.settings.text }}</a>
@@ -113,10 +113,10 @@
                         {%- if product.compare_at_price > product.price -%}
                           {%- assign discount_percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
                         {%- endif -%}
-                        <span class="pm-badge pm-badge--ink">{% if discount_percent > 0 %}-{{ discount_percent }}%{% else %}Sale{% endif %}</span>
+                        <span class="pm-badge pm-badge--ink">{% if discount_percent > 0 %}-{{ discount_percent }}%{% else %}{{ 'fmx_pdp.sale' | t }}{% endif %}</span>
                       {%- endif -%}
                       {%- if product.tags contains 'bestseller' -%}
-                        <span class="pm-badge pm-badge--outline">Bestseller</span>
+                        <span class="pm-badge pm-badge--outline">{{ 'fmx_pdp.bestseller' | t }}</span>
                       {%- endif -%}
                     </div>
                   {%- endif -%}
@@ -153,7 +153,7 @@
               {%- when 'inspired_by' -%}
                 {%- assign fmx_insp_name = product.metafields.custom.inspiration.value.name | default: product.metafields.custom.inspired_by.value.title -%}
                 {%- if fmx_insp_name != blank -%}
-                  <p class="pm-subtitle" {{ block.shopify_attributes }}>Inspired by <span class="inspiration_heading" data-wg-notranslate>{{ fmx_insp_name }}</span></p>
+                  <p class="pm-subtitle" {{ block.shopify_attributes }}>{{ 'fmx_pdp.inspired_by' | t }} <span class="inspiration_heading" data-wg-notranslate>{{ fmx_insp_name }}</span></p>
                 {%- endif -%}
               {%- when 'selling_points' -%}
                                 {%- capture fmx_check -%}<svg class="pm-benefits__icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="currentColor"/><path d="M6.6 11.4l2.9 2.9 5.9-5.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}

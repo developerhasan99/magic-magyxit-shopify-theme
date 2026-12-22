@@ -1,6 +1,6 @@
 {% comment %}
   Buy box with size cards (block "Quantity breaker", style "Size cards", sections/fmx-main-product.liquid), ported from
-  the FM redesign reference. Copy is English, the store's source language (Weglot translates it).
+  the FM redesign reference. Text comes from the locale files (fmx_buybox.*): English for Weglot (Italian), es.json and pt-PT.json for Spain and Portugal.
   - Size cards with price per ml, "Most popular" on 50 ml and "Best value" on 100 ml.
   - Concentration cards (20% <-> 30% Intense) when the product metafield custom.concentration_pair points at its twin
     product (set it on both products) and the 30% product is tagged "Intense".
@@ -86,11 +86,11 @@
         assign option_index = forloop.index0
         assign option_name_down = option.name | downcase
         assign option_kind = 'other'
-        assign option_heading = 'Choose ' | append: option_name_down
+        assign option_heading = 'fmx_buybox.choose_option' | t: option: option_name_down
         assign option_passes = 'rest' | split: ','
         if option_name_down contains 'size' or option_name_down contains 'größe' or option_name_down contains 'volum'
           assign option_kind = 'size'
-          assign option_heading = 'Choose size'
+          assign option_heading = 'fmx_buybox.choose_size' | t
           assign option_passes = fmx_vs_passes
         endif
         assign option_label_id = 'fmx-size-label-' | append: section.id | append: '-' | append: option_index
@@ -98,7 +98,7 @@
       <div class="pm-size-head">
         <h2 class="pm-eyebrow pm-size-head__label" id="{{ option_label_id }}">{{ option_heading }}</h2>
         {% if option_kind == 'size' %}
-          <span class="pm-size-head__hint">100 ml – chosen by 8 out of 10 customers</span>
+          <span class="pm-size-head__hint">{{ 'fmx_buybox.size_hint' | t }}</span>
         {% endif %}
       </div>
 
@@ -148,10 +148,10 @@
             {% unless value_available %}aria-disabled="true" title="{{ sold_out_label | escape }}"{% endunless %}>
             <span class="pm-size__title">{{ value }}</span>
             {% if option_kind == 'size' and value_ml_key == '50' %}
-              <span class="pm-size__flag pm-size__flag--popular">Most popular</span>
+              <span class="pm-size__flag pm-size__flag--popular">{{ 'fmx_buybox.most_popular' | t }}</span>
             {% endif %}
             {% if option_kind == 'size' and value_ml_key == '100' %}
-              <span class="pm-size__flag pm-size__flag--value">Best value</span>
+              <span class="pm-size__flag pm-size__flag--value">{{ 'fmx_buybox.best_value' | t }}</span>
             {% endif %}
           </button>
           {%- endif -%}
@@ -162,8 +162,8 @@
   </div>
 {% elsif product.variants.size > 1 and product.available %}
   <div class="pm-size-head">
-    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-size-label-{{ section.id }}">Choose size</h2>
-    <span class="pm-size-head__hint">100 ml – chosen by 8 out of 10 customers</span>
+    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-size-label-{{ section.id }}">{{ 'fmx_buybox.choose_size' | t }}</h2>
+    <span class="pm-size-head__hint">{{ 'fmx_buybox.size_hint' | t }}</span>
   </div>
 
   <div class="pm-sizes" id="variant-selector" role="group" aria-labelledby="fmx-size-label-{{ section.id }}">
@@ -207,10 +207,10 @@
         {% unless variant.available %}aria-disabled="true" title="{{ 'products.product.sold_out' | t | escape }}"{% endunless %}>
         <span class="pm-size__title">{{ variant.title }}</span>
         {% if variant_ml == 50 %}
-          <span class="pm-size__flag pm-size__flag--popular">Most popular</span>
+          <span class="pm-size__flag pm-size__flag--popular">{{ 'fmx_buybox.most_popular' | t }}</span>
         {% endif %}
         {% if variant_ml == 100 %}
-          <span class="pm-size__flag pm-size__flag--value">Best value</span>
+          <span class="pm-size__flag pm-size__flag--value">{{ 'fmx_buybox.best_value' | t }}</span>
         {% endif %}
         {% if variant_ml > 0 %}
           <span class="pm-size__meta price-per-ml">{{ price_per_ml | money }} / ml</span>
@@ -232,7 +232,7 @@
   {%- assign cp_self_intense = false -%}
   {%- if product.tags contains 'Intense' -%}{%- assign cp_self_intense = true -%}{%- endif -%}
   <div class="pm-size-head">
-    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-conc-label-{{ section.id }}">Choose concentration</h2>
+    <h2 class="pm-eyebrow pm-size-head__label" id="fmx-conc-label-{{ section.id }}">{{ 'fmx_buybox.choose_concentration' | t }}</h2>
   </div>
   <div class="pm-sizes" id="concentration-swatch" role="group" aria-labelledby="fmx-conc-label-{{ section.id }}">
     {%- for cp_side in (1..2) -%}
@@ -296,7 +296,7 @@
         value="{{ selected_variant.id }}"
         class="product-variant-id">
       <div class="pm-subtotal">
-        <span>Price</span>
+        <span>{{ 'fmx_buybox.price' | t }}</span>
         <span class="fmx-subtotal__price" id="product-price" role="status">
           {%- if selected_variant.compare_at_price > selected_variant.price -%}
             <span class="compare-price pm-subtotal__compare">{{ selected_variant.compare_at_price | money }}</span>
@@ -364,14 +364,20 @@
       selectedVariantId = variantId;
       if (variantIdInput) variantIdInput.value = variantId;
 
-      // A sold-out size can't be added; the label and lock follow the selected size
+      // A sold-out size can't be added; the label and lock follow the selected size. The label is only rewritten
+      // when availability flips, and the "add to cart" text is restored from what the page showed (already
+      // translated by Weglot), so switching sizes never puts the English string back.
       var atcButton = document.querySelector('.fmx-product-form .atc-button');
       if (atcButton) {
+        var wasSoldOut = atcButton.hasAttribute('data-sold-out');
+        var label = atcButton.querySelector('.fmx-atc__label');
+        if (label && !wasSoldOut) atcButton.dataset.addLabel = label.textContent.trim();
         atcButton.disabled = !variantData.available;
         atcButton.toggleAttribute('data-sold-out', !variantData.available);
-        var label = atcButton.querySelector('.fmx-atc__label');
-        if (label && window.variantStrings) {
-          label.textContent = variantData.available ? window.variantStrings.addToCart : window.variantStrings.soldOut;
+        if (label && wasSoldOut === variantData.available) {
+          label.textContent = variantData.available
+            ? (atcButton.dataset.addLabel || (window.variantStrings && window.variantStrings.addToCart) || label.textContent)
+            : ((window.variantStrings && window.variantStrings.soldOut) || label.textContent);
         }
       }
 

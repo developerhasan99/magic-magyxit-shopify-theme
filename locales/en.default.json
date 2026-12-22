@@ -553,5 +553,25 @@
     "tsr_offer_price_prefix": "Only",
     "tsr_offer_price_suffix": "per bottle",
     "tsr_offer_black_friday": "Black Friday: 40% off + 2 bottles as a bonus!"
+  },
+  "fmx_buybox": {
+    "choose_size": "Choose size",
+    "size_hint": "100 ml – chosen by 8 out of 10 customers",
+    "most_popular": "Most popular",
+    "best_value": "Best value",
+    "choose_concentration": "Choose concentration",
+    "choose_option": "Choose {{ option }}",
+    "price": "Price"
+  },
+  "fmx_pdp": {
+    "for_him": "For him",
+    "for_her": "For her",
+    "excellent": "Excellent {{ rating }}",
+    "sale": "Sale",
+    "bestseller": "Bestseller",
+    "inspired_by": "Inspired by",
+    "delivered_to": "Delivered to {{ country }} in 2–7 business days",
+    "trackable": "Fully trackable shipping",
+    "guarantee": "60-day satisfaction guarantee"
   }
 }
